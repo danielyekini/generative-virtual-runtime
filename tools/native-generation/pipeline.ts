@@ -2,7 +2,13 @@ import { compileMotionScript, createIncrementalProgram, lintStreamingAuthorship 
 import { PlaybackClock, StreamingRuntime } from "@gvr/runtime";
 import { DIRECTOR_SYSTEM, directorToImplementPrompt, parseDirectorScript } from "./director.js";
 import { stripModelFences } from "./text.js";
-import type { GenerationApproach, GenerationMetrics, MotionScriptGenerator } from "./types.js";
+import type {
+  GenerationApproach,
+  GenerationChunk,
+  GenerationMetrics,
+  MotionScriptGenerator,
+  ProviderUsageTotals,
+} from "./types.js";
 
 export type PipelineProgress = {
   phase: "director" | "implement";
@@ -112,6 +118,7 @@ export async function runGenerationPipeline(options: PipelineOptions): Promise<P
   let cancelled = false;
   let staleIgnored = false;
   let repairAttempts = 0;
+  let providerUsage: ProviderUsageTotals | null = null;
   let offlineOk = false;
   let progressiveOk = false;
   let compileErrorCount = 0;
@@ -126,7 +133,17 @@ export async function runGenerationPipeline(options: PipelineOptions): Promise<P
     cancelTimer = setTimeout(() => localController.abort(), options.cancelAfterMs);
   }
 
-  const noteChunk = (chunk: { text?: string }) => {
+  const noteChunk = (chunk: GenerationChunk) => {
+    // Real provider counts are billed whether or not the session was disposed.
+    if (chunk.usage) {
+      providerUsage ??= { calls: 0, promptTokens: 0, outputTokens: 0, promptEvalMs: 0, evalMs: 0, loadMs: 0 };
+      providerUsage.calls += 1;
+      providerUsage.promptTokens += chunk.usage.promptTokens;
+      providerUsage.outputTokens += chunk.usage.outputTokens;
+      providerUsage.promptEvalMs += chunk.usage.promptEvalMs ?? 0;
+      providerUsage.evalMs += chunk.usage.evalMs ?? 0;
+      providerUsage.loadMs += chunk.usage.loadMs ?? 0;
+    }
     if (sessionState.disposed) {
       staleIgnored = true;
       return;
@@ -196,6 +213,7 @@ export async function runGenerationPipeline(options: PipelineOptions): Promise<P
             compileErrorCount: 0,
             runtimeRejectCount: 0,
             repairAttempts: 0,
+            providerUsage,
             directorOk,
             cancelled,
             staleIgnored,
@@ -312,6 +330,7 @@ export async function runGenerationPipeline(options: PipelineOptions): Promise<P
       compileErrorCount,
       runtimeRejectCount,
       repairAttempts,
+      providerUsage,
       directorOk,
       cancelled,
       staleIgnored,

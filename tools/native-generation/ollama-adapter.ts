@@ -1,5 +1,5 @@
 import { stripModelFences } from "./text.js";
-import type { MotionScriptGenerator, StreamGenerationOptions } from "./types.js";
+import type { GenerationUsage, MotionScriptGenerator, StreamGenerationOptions } from "./types.js";
 
 export const PINNED_OLLAMA_MODEL = "qwen2.5-coder:14b";
 export const DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434";
@@ -12,10 +12,20 @@ export class OllamaGenerator implements MotionScriptGenerator {
   readonly providerId = "ollama";
   readonly modelId: string;
   private readonly host: string;
+  /**
+   * Context window in tokens. Unset keeps Ollama's default (documented as 4,096),
+   * which is smaller than the current authoring reference alone (~5,500 Qwen
+   * tokens). Set it (or GVR_OLLAMA_NUM_CTX) so the whole reference is seen.
+   */
+  readonly numCtx: number | undefined;
+  /** Output token cap per call (GVR_OLLAMA_NUM_PREDICT). Unset = Ollama default. */
+  readonly numPredict: number | undefined;
 
-  constructor(options?: { modelId?: string; host?: string }) {
+  constructor(options?: { modelId?: string; host?: string; numCtx?: number; numPredict?: number }) {
     this.modelId = options?.modelId ?? process.env.GVR_LLM_MODEL ?? PINNED_OLLAMA_MODEL;
     this.host = (options?.host ?? process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST).replace(/\/$/, "");
+    this.numCtx = options?.numCtx ?? positiveIntFromEnv("GVR_OLLAMA_NUM_CTX");
+    this.numPredict = options?.numPredict ?? positiveIntFromEnv("GVR_OLLAMA_NUM_PREDICT");
   }
 
   async stream(prompt: string, options: StreamGenerationOptions = {}): Promise<string> {
@@ -38,6 +48,8 @@ export class OllamaGenerator implements MotionScriptGenerator {
         ],
         options: {
           temperature: 0.2,
+          ...(this.numCtx !== undefined ? { num_ctx: this.numCtx } : {}),
+          ...(this.numPredict !== undefined ? { num_predict: this.numPredict } : {}),
         },
       }),
     });
@@ -64,9 +76,9 @@ export class OllamaGenerator implements MotionScriptGenerator {
       for (const line of lines) {
         const trimmed = line.trim();
         if (!trimmed) continue;
-        let json: { message?: { content?: string }; done?: boolean };
+        let json: OllamaChatLine;
         try {
-          json = JSON.parse(trimmed) as { message?: { content?: string }; done?: boolean };
+          json = JSON.parse(trimmed) as OllamaChatLine;
         } catch {
           continue;
         }
@@ -76,7 +88,7 @@ export class OllamaGenerator implements MotionScriptGenerator {
           onChunk?.({ text, done: false });
         }
         if (json.done) {
-          onChunk?.({ text: "", done: true });
+          onChunk?.({ text: "", done: true, usage: ollamaUsage(json) });
           return stripModelFences(out);
         }
       }
@@ -84,6 +96,39 @@ export class OllamaGenerator implements MotionScriptGenerator {
     onChunk?.({ text: "", done: true });
     return stripModelFences(out);
   }
+}
+
+type OllamaChatLine = {
+  message?: { content?: string };
+  done?: boolean;
+  prompt_eval_count?: number;
+  eval_count?: number;
+  prompt_eval_duration?: number;
+  eval_duration?: number;
+  load_duration?: number;
+};
+
+const NS_PER_MS = 1_000_000;
+
+/** Real token counts from Ollama's final stream line (durations arrive in nanoseconds). */
+export function ollamaUsage(line: OllamaChatLine): GenerationUsage | undefined {
+  if (typeof line.prompt_eval_count !== "number" && typeof line.eval_count !== "number") return undefined;
+  const ms = (ns: number | undefined) => (typeof ns === "number" ? ns / NS_PER_MS : undefined);
+  return {
+    promptTokens: line.prompt_eval_count ?? 0,
+    outputTokens: line.eval_count ?? 0,
+    promptEvalMs: ms(line.prompt_eval_duration),
+    evalMs: ms(line.eval_duration),
+    loadMs: ms(line.load_duration),
+  };
+}
+
+function positiveIntFromEnv(name: string): number | undefined {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === "") return undefined;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value <= 0) throw new Error(`${name} must be a positive integer, got "${raw}"`);
+  return value;
 }
 
 export async function ollamaModelAvailable(

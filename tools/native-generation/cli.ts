@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FixtureGenerator } from "./fixture-adapter.js";
-import { loadAuthoringReference } from "./load-reference.js";
+import { buildGenerationSystem, loadAuthoringReference } from "./load-reference.js";
 import { OllamaGenerator, PINNED_OLLAMA_MODEL, ollamaModelAvailable } from "./ollama-adapter.js";
 import { runGenerationPipeline } from "./pipeline.js";
 import type { GenerationApproach, GenerationMetrics, MotionScriptGenerator } from "./types.js";
@@ -52,16 +52,7 @@ async function main(): Promise<void> {
     const reference = loadAuthoringReference(REPO_ROOT);
     referenceFingerprint = reference.metadata.fingerprint;
     referencePath = reference.metadata.snapshot;
-    system = [
-      "You write MotionScript only for the GVR runtime.",
-      "Follow this compact released-authority reference:",
-      "",
-      reference.markdown,
-      "",
-      "Output ONLY raw MotionScript ending with complete;",
-      "Never use markdown fences or commentary.",
-      "Never name nodes with reserved words (circle, path, line, text, stroke, fill, animate, seal, …); use ids like badge, rail, label.",
-    ].join("\n");
+    system = buildGenerationSystem(reference.markdown);
   }
 
   const approaches: GenerationApproach[] =

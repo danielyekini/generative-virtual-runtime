@@ -1,0 +1,224 @@
+#!/usr/bin/env node
+/**
+ * Generation benchmark: runs held-out and/or P020 quality-judgment prompts through
+ * the real pipeline (compile, runtime replay, repair) against one or more Ollama
+ * models, with and without the compact-numbers rule, and records provider-reported
+ * token counts and timings.
+ *
+ * Pass rate and latency do not decide a winner: the P020 animation-quality
+ * judgment does (see docs/decisions/product/2026-11-03-director-quality-gate.md).
+ * This tool produces the programs and numbers that judgment is made beside.
+ *
+ *   node --import tsx tools/native-generation/bench.ts \
+ *     --models qwen2.5-coder:14b,qwen3-coder:30b --suite all --variants baseline,compact --out bench-out
+ */
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { COMPACT_NUMBERS_RULE, buildGenerationSystem, loadAuthoringReference } from "./load-reference.js";
+import { OllamaGenerator, PINNED_OLLAMA_MODEL, ollamaModelAvailable } from "./ollama-adapter.js";
+import { runGenerationPipeline } from "./pipeline.js";
+import type { GenerationApproach, GenerationMetrics } from "./types.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(HERE, "../..");
+
+export const VARIANTS = {
+  baseline: [] as string[],
+  compact: [COMPACT_NUMBERS_RULE],
+} as const;
+export type Variant = keyof typeof VARIANTS;
+
+export type BenchTask = { suite: "held-out" | "quality"; id: string; prompt: string };
+
+export function loadBenchTasks(root: string, suite: string): BenchTask[] {
+  const read = (path: string) =>
+    JSON.parse(readFileSync(join(root, path), "utf8")) as { tasks: Array<{ id: string; prompt: string }> };
+  const tasks: BenchTask[] = [];
+  if (suite === "held-out" || suite === "all") {
+    for (const t of read("fixtures/generation/held-out/manifest.json").tasks) tasks.push({ suite: "held-out", id: t.id, prompt: t.prompt });
+  }
+  if (suite === "quality" || suite === "all") {
+    for (const t of read("fixtures/generation/quality-judgment/manifest.json").tasks) tasks.push({ suite: "quality", id: t.id, prompt: t.prompt });
+  }
+  if (tasks.length === 0) throw new Error(`Unknown suite "${suite}" (use held-out|quality|all)`);
+  return tasks;
+}
+
+/** Held-out harness tasks run direct; P020 story prompts run director, the Studio default. */
+export function approachFor(task: BenchTask, requested: string): GenerationApproach {
+  if (requested === "direct" || requested === "director") return requested;
+  if (requested !== "auto") throw new Error(`Unknown approach "${requested}" (use auto|direct|director)`);
+  return task.suite === "quality" ? "director" : "direct";
+}
+
+export type BenchRow = {
+  model: string;
+  variant: Variant;
+  suite: BenchTask["suite"];
+  taskId: string;
+  run: number;
+  approach: GenerationApproach;
+  status: GenerationMetrics["status"] | "error";
+  compileErrorCount: number | null;
+  repairAttempts: number | null;
+  sourceChars: number | null;
+  outputTokens: number | null;
+  promptTokens: number | null;
+  modelCalls: number | null;
+  tokensPerSecond: number | null;
+  ttfbMs: number | null;
+  firstSealMs: number | null;
+  totalMs: number | null;
+  loadMs: number | null;
+  error?: string;
+};
+
+export function rowFromMetrics(
+  base: Pick<BenchRow, "model" | "variant" | "suite" | "taskId" | "run" | "approach">,
+  m: GenerationMetrics,
+): BenchRow {
+  const u = m.providerUsage ?? null;
+  const round = (v: number | null | undefined) => (typeof v === "number" ? Math.round(v) : null);
+  return {
+    ...base,
+    status: m.status,
+    compileErrorCount: m.compileErrorCount,
+    repairAttempts: m.repairAttempts,
+    sourceChars: m.sourceChars,
+    outputTokens: u ? u.outputTokens : null,
+    promptTokens: u ? u.promptTokens : null,
+    modelCalls: u ? u.calls : null,
+    tokensPerSecond: u && u.evalMs > 0 ? Math.round((u.outputTokens / u.evalMs) * 1000 * 10) / 10 : null,
+    ttfbMs: round(m.ttfbMs),
+    firstSealMs: round(m.firstSealMs),
+    totalMs: round(m.totalMs),
+    loadMs: u ? Math.round(u.loadMs) : null,
+  };
+}
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid]! : Math.round(((s[mid - 1]! + s[mid]!) / 2) * 10) / 10;
+}
+
+/** One line per model × variant: compile pass rate and medians. Not a quality verdict. */
+export function summarise(rows: BenchRow[]): string {
+  const groups = new Map<string, BenchRow[]>();
+  for (const row of rows) {
+    const key = `${row.model} | ${row.variant}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const nums = (rs: BenchRow[], pick: (r: BenchRow) => number | null) =>
+    rs.map(pick).filter((v): v is number => typeof v === "number");
+  const lines = ["model | variant | pass | median output tokens | median tok/s | median first seal ms | median total ms | repairs"];
+  for (const [key, rs] of groups) {
+    const pass = rs.filter((r) => r.status === "pass").length;
+    lines.push(
+      [
+        key,
+        `${pass}/${rs.length}`,
+        median(nums(rs, (r) => r.outputTokens)),
+        median(nums(rs, (r) => r.tokensPerSecond)),
+        median(nums(rs, (r) => r.firstSealMs)),
+        median(nums(rs, (r) => r.totalMs)),
+        nums(rs, (r) => r.repairAttempts).reduce((a, b) => a + b, 0),
+      ].join(" | "),
+    );
+  }
+  return lines.join("\n");
+}
+
+function argValue(flag: string): string | undefined {
+  const index = process.argv.indexOf(flag);
+  return index >= 0 ? process.argv[index + 1] : undefined;
+}
+
+async function main(): Promise<void> {
+  const models = (argValue("--models") ?? PINNED_OLLAMA_MODEL).split(",").map((s) => s.trim()).filter(Boolean);
+  const suite = argValue("--suite") ?? "all";
+  const approachArg = argValue("--approach") ?? "auto";
+  const variants = (argValue("--variants") ?? "baseline,compact").split(",").map((s) => s.trim()) as Variant[];
+  for (const v of variants) if (!(v in VARIANTS)) throw new Error(`Unknown variant "${v}" (use baseline|compact)`);
+  const runs = Number(argValue("--runs") ?? "1");
+  const maxRepairs = Number(argValue("--max-repairs") ?? "2");
+  const only = argValue("--tasks")?.split(",").map((s) => s.trim());
+  const outDir = resolve(argValue("--out") ?? "bench-out");
+  mkdirSync(outDir, { recursive: true });
+  const resultsPath = join(outDir, "results.jsonl");
+
+  const reference = loadAuthoringReference(REPO_ROOT);
+  const tasks = loadBenchTasks(REPO_ROOT, suite).filter((t) => !only || only.includes(t.id));
+  const rows: BenchRow[] = [];
+
+  for (const model of models) {
+    if (!(await ollamaModelAvailable(model))) {
+      console.error(`bench: model ${model} not available in Ollama; skipped`);
+      continue;
+    }
+    const generator = new OllamaGenerator({ modelId: model });
+    console.error(`bench: ${model} num_ctx=${generator.numCtx ?? "ollama default"} num_predict=${generator.numPredict ?? "ollama default"}`);
+    for (const variant of variants) {
+      const system = buildGenerationSystem(reference.markdown, [...VARIANTS[variant]]);
+      for (const task of tasks) {
+        for (let run = 1; run <= runs; run += 1) {
+          const approach = approachFor(task, approachArg);
+          const base = { model, variant, suite: task.suite, taskId: task.id, run, approach };
+          const stem = `${model.replace(/[^\w.-]+/g, "_")}__${variant}__${task.id}__r${run}`;
+          let row: BenchRow;
+          try {
+            const result = await runGenerationPipeline({
+              taskId: task.id,
+              prompt: task.prompt,
+              generator,
+              system,
+              approach,
+              maxRepairs,
+              referenceFingerprint: reference.metadata.fingerprint,
+              referencePath: reference.metadata.snapshot,
+            });
+            writeFileSync(join(outDir, `${stem}.ms`), result.source);
+            writeFileSync(join(outDir, `${stem}.metrics.json`), `${JSON.stringify(result.metrics, null, 2)}\n`);
+            if (result.directorRaw) writeFileSync(join(outDir, `${stem}.director.json`), result.directorRaw);
+            row = rowFromMetrics(base, result.metrics);
+          } catch (error) {
+            row = {
+              ...base,
+              status: "error",
+              compileErrorCount: null,
+              repairAttempts: null,
+              sourceChars: null,
+              outputTokens: null,
+              promptTokens: null,
+              modelCalls: null,
+              tokensPerSecond: null,
+              ttfbMs: null,
+              firstSealMs: null,
+              totalMs: null,
+              loadMs: null,
+              error: String((error as Error).message ?? error),
+            };
+          }
+          rows.push(row);
+          appendFileSync(resultsPath, `${JSON.stringify(row)}\n`);
+          console.error(
+            `bench: ${model} ${variant} ${task.id} r${run} -> ${row.status} out=${row.outputTokens ?? "?"} tok/s=${row.tokensPerSecond ?? "?"} total=${row.totalMs ?? "?"}ms`,
+          );
+        }
+      }
+    }
+  }
+
+  const summary = summarise(rows);
+  writeFileSync(join(outDir, "summary.txt"), `${summary}\n`);
+  console.log(summary);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
