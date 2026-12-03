@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { approachFor, loadBenchTasks, rowFromMetrics, stripProvenance, summarise, type BenchRow } from "./bench.js";
+import { approachFor, describeFailure, loadBenchTasks, rowFromMetrics, stripProvenance, summarise, type BenchRow } from "./bench.js";
 import { COMPACT_NUMBERS_RULE, buildGenerationSystem, loadAuthoringReference } from "./load-reference.js";
 import { OllamaGenerator, ollamaUsage } from "./ollama-adapter.js";
 import { runGenerationPipeline } from "./pipeline.js";
@@ -161,6 +161,16 @@ describe("bench helpers", () => {
       expect(lean).toContain(markdown.slice(start, next < 0 ? undefined : start + keep.length + next));
     }
     expect(lean.length).toBeLessThan(markdown.length * 0.9); // hashes are token-dense: ~13% of chars, ~23% of tokens
+  });
+
+  it("explains failures: empty, compile codes, and how the output starts", () => {
+    expect(describeFailure("  ")).toBe("empty output");
+    const good = readFileSync(resolve(heldOut, "static-badge.ms"), "utf8");
+    const fenced = `\`\`\`motionscript\n${good}\`\`\`\n`;
+    const why = describeFailure(fenced);
+    expect(why).toMatch(/x\d+; first: /);
+    expect(why).toContain('starts "```motionscript');
+    expect(describeFailure(good, ["replay: boom"])).toMatch(/^compiles; runtime replay failed \(replay: boom\)/);
   });
 
   it("adds the compact-numbers rule only to the compact variant", () => {

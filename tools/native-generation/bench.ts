@@ -14,6 +14,7 @@
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { compileMotionScript } from "@gvr/compiler";
 import { fileURLToPath } from "node:url";
 import { COMPACT_NUMBERS_RULE, buildGenerationSystem, loadAuthoringReference } from "./load-reference.js";
 import { OllamaGenerator, PINNED_OLLAMA_MODEL, ollamaModelAvailable } from "./ollama-adapter.js";
@@ -100,8 +101,26 @@ export type BenchRow = {
   firstSealMs: number | null;
   totalMs: number | null;
   loadMs: number | null;
+  /** Why a run failed, readable straight from the results table. */
+  failure?: string;
   error?: string;
 };
+
+/**
+ * One line on why a final program failed: empty output, the most common compile
+ * error codes plus the first message, or "compiles" (so the runtime replay failed),
+ * and how the output starts, which shows fences or prose around the program.
+ */
+export function describeFailure(source: string, notes: readonly string[] = []): string {
+  const start = JSON.stringify(source.trimStart().slice(0, 40));
+  if (!source.trim()) return "empty output";
+  const errors = compileMotionScript(source).diagnostics.filter((d) => d.severity === "error" || d.severity === "fatal");
+  if (errors.length === 0) return `compiles; runtime replay failed (${notes.at(-1) ?? "no note"}); starts ${start}`;
+  const counts = new Map<string, number>();
+  for (const e of errors) counts.set(e.code, (counts.get(e.code) ?? 0) + 1);
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([code, n]) => `${code}x${n}`).join(", ");
+  return `${top}; first: ${errors[0]!.message.slice(0, 100)}; starts ${start}`;
+}
 
 export function rowFromMetrics(
   base: Pick<BenchRow, "model" | "variant" | "suite" | "taskId" | "run" | "approach">,
@@ -213,6 +232,7 @@ async function main(): Promise<void> {
             writeFileSync(join(outDir, `${stem}.metrics.json`), `${JSON.stringify(result.metrics, null, 2)}\n`);
             if (result.directorRaw) writeFileSync(join(outDir, `${stem}.director.json`), result.directorRaw);
             row = rowFromMetrics(base, result.metrics);
+            if (row.status !== "pass") row.failure = describeFailure(result.source, result.metrics.notes);
           } catch (error) {
             row = {
               ...base,
