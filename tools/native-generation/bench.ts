@@ -19,6 +19,8 @@ import { fileURLToPath } from "node:url";
 import { COMPACT_NUMBERS_RULE, buildGenerationSystem, loadAuthoringReference } from "./load-reference.js";
 import { OllamaGenerator, PINNED_OLLAMA_MODEL, ollamaModelAvailable } from "./ollama-adapter.js";
 import { runGenerationPipeline } from "./pipeline.js";
+import { costUsd, estimateUsd, loadPrices, type PriceTable } from "./bench-cost.js";
+import { createHostedGenerator, keyEnvFor, parseModelSpec } from "./hosted-adapters.js";
 import type { GenerationApproach, GenerationMetrics } from "./types.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -95,12 +97,15 @@ export type BenchRow = {
   sourceChars: number | null;
   outputTokens: number | null;
   promptTokens: number | null;
+  cachedPromptTokens?: number | null;
   modelCalls: number | null;
   tokensPerSecond: number | null;
   ttfbMs: number | null;
   firstSealMs: number | null;
   totalMs: number | null;
   loadMs: number | null;
+  /** Spend for this run in USD, for paid models with a price. */
+  costUsd?: number | null;
   /** Why a run failed, readable straight from the results table. */
   failure?: string;
   error?: string;
@@ -136,6 +141,7 @@ export function rowFromMetrics(
     sourceChars: m.sourceChars,
     outputTokens: u ? u.outputTokens : null,
     promptTokens: u ? u.promptTokens : null,
+    cachedPromptTokens: u ? u.cachedPromptTokens : null,
     modelCalls: u ? u.calls : null,
     tokensPerSecond: u && u.evalMs > 0 ? Math.round((u.outputTokens / u.evalMs) * 1000 * 10) / 10 : null,
     ttfbMs: round(m.ttfbMs),
@@ -201,13 +207,50 @@ async function main(): Promise<void> {
   const tasks = loadBenchTasks(REPO_ROOT, suite).filter((t) => !only || only.includes(t.id));
   const rows: BenchRow[] = [];
 
-  for (const model of models) {
-    if (!(await ollamaModelAvailable(model))) {
-      console.error(`bench: model ${model} not available in Ollama; skipped`);
-      continue;
+  // Paid models: a price for each, a worst-case estimate, a cap, and --yes to spend.
+  const paid = models.filter((m) => !["ollama", "llamacpp"].includes(parseModelSpec(m).provider));
+  const pricesPath = argValue("--prices");
+  const prices: PriceTable = pricesPath ? loadPrices(pricesPath) : {};
+  const capUsd = argValue("--max-cost-usd") === undefined ? null : Number(argValue("--max-cost-usd"));
+  if (paid.length > 0) {
+    const missing = paid.filter((m) => !prices[m]);
+    if (missing.length > 0) throw new Error(`No price for ${missing.join(", ")}: pass --prices <file.json> (USD per million tokens)`);
+    if (capUsd === null || !Number.isFinite(capUsd) || capUsd <= 0) throw new Error("Paid models need --max-cost-usd <dollars>");
+    let estimate = 0;
+    for (const m of paid) {
+      const e = estimateUsd(prices[m]!, tasks, variants.length, runs);
+      estimate += e;
+      console.error(`bench: estimate ${m}: up to $${e.toFixed(2)} (worst observed token use, no cache discount)`);
     }
-    const generator = new OllamaGenerator({ modelId: model });
-    console.error(`bench: ${model} num_ctx=${generator.numCtx ?? "ollama default"} num_predict=${generator.numPredict ?? "ollama default"}`);
+    console.error(`bench: estimate total: up to $${estimate.toFixed(2)}; cap $${capUsd.toFixed(2)}`);
+    if (!process.argv.includes("--yes")) {
+      console.error("bench: estimate only. Re-run with --yes to call paid models.");
+      return;
+    }
+  }
+  let spentUsd = 0;
+
+  models: for (const model of models) {
+    const modelSpec = parseModelSpec(model);
+    let generator;
+    if (modelSpec.provider === "ollama") {
+      if (!(await ollamaModelAvailable(model))) {
+        console.error(`bench: model ${model} not available in Ollama; skipped`);
+        continue;
+      }
+      const ollama = new OllamaGenerator({ modelId: model });
+      console.error(`bench: ${model} num_ctx=${ollama.numCtx ?? "ollama default"} num_predict=${ollama.numPredict ?? "ollama default"}`);
+      generator = ollama;
+    } else {
+      const keyEnv = keyEnvFor(modelSpec.provider);
+      if (keyEnv && !process.env[keyEnv]) {
+        console.error(`bench: ${keyEnv} not set; ${model} skipped`);
+        continue;
+      }
+      generator = createHostedGenerator(modelSpec.provider, modelSpec.model);
+      console.error(`bench: ${model} via ${modelSpec.provider}`);
+    }
+    const price = prices[model];
     for (const variant of variants) {
       const spec = VARIANTS[variant];
       const system = buildGenerationSystem(spec.reference(reference.markdown), spec.extraRules);
@@ -232,6 +275,10 @@ async function main(): Promise<void> {
             writeFileSync(join(outDir, `${stem}.metrics.json`), `${JSON.stringify(result.metrics, null, 2)}\n`);
             if (result.directorRaw) writeFileSync(join(outDir, `${stem}.director.json`), result.directorRaw);
             row = rowFromMetrics(base, result.metrics);
+            if (price) {
+              row.costUsd = Math.round(costUsd(price, row) * 1e6) / 1e6;
+              spentUsd += row.costUsd;
+            }
             if (row.status !== "pass") row.failure = describeFailure(result.source, result.metrics.notes);
           } catch (error) {
             row = {
@@ -254,8 +301,12 @@ async function main(): Promise<void> {
           rows.push(row);
           appendFileSync(resultsPath, `${JSON.stringify(row)}\n`);
           console.error(
-            `bench: ${model} ${variant} ${task.id} r${run} -> ${row.status} out=${row.outputTokens ?? "?"} tok/s=${row.tokensPerSecond ?? "?"} total=${row.totalMs ?? "?"}ms`,
+            `bench: ${model} ${variant} ${task.id} r${run} -> ${row.status} out=${row.outputTokens ?? "?"} tok/s=${row.tokensPerSecond ?? "?"} total=${row.totalMs ?? "?"}ms${row.costUsd != null ? ` $${row.costUsd.toFixed(4)} (spent $${spentUsd.toFixed(2)})` : ""}`,
           );
+          if (capUsd !== null && spentUsd >= capUsd) {
+            console.error(`bench: spending cap $${capUsd.toFixed(2)} reached ($${spentUsd.toFixed(2)}); stopping`);
+            break models;
+          }
         }
       }
     }
@@ -264,6 +315,7 @@ async function main(): Promise<void> {
   const summary = summarise(rows);
   writeFileSync(join(outDir, "summary.txt"), `${summary}\n`);
   console.log(summary);
+  if (spentUsd > 0) console.log(`total spend: $${spentUsd.toFixed(4)}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

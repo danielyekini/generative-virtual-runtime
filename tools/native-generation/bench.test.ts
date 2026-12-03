@@ -107,6 +107,7 @@ describe("pipeline provider usage totals", () => {
     expect(result.metrics.providerUsage).toEqual({
       calls: 3,
       promptTokens: 6000,
+      cachedPromptTokens: 0,
       outputTokens: 600,
       promptEvalMs: 0,
       evalMs: 3000,

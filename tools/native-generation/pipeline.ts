@@ -136,9 +136,10 @@ export async function runGenerationPipeline(options: PipelineOptions): Promise<P
   const noteChunk = (chunk: GenerationChunk) => {
     // Real provider counts are billed whether or not the session was disposed.
     if (chunk.usage) {
-      providerUsage ??= { calls: 0, promptTokens: 0, outputTokens: 0, promptEvalMs: 0, evalMs: 0, loadMs: 0 };
+      providerUsage ??= { calls: 0, promptTokens: 0, cachedPromptTokens: 0, outputTokens: 0, promptEvalMs: 0, evalMs: 0, loadMs: 0 };
       providerUsage.calls += 1;
       providerUsage.promptTokens += chunk.usage.promptTokens;
+      providerUsage.cachedPromptTokens += chunk.usage.cachedPromptTokens ?? 0;
       providerUsage.outputTokens += chunk.usage.outputTokens;
       providerUsage.promptEvalMs += chunk.usage.promptEvalMs ?? 0;
       providerUsage.evalMs += chunk.usage.evalMs ?? 0;

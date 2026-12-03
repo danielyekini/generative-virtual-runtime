@@ -2,7 +2,10 @@
 
 /** Token and timing counts reported by the provider for one model call. */
 export type GenerationUsage = {
+  /** All input tokens, including any served from a provider prompt cache. */
   promptTokens: number;
+  /** The part of promptTokens read from a prompt cache (billed cheaper), when reported. */
+  cachedPromptTokens?: number;
   outputTokens: number;
   /** Provider-side time spent reading the prompt (ms), when reported. */
   promptEvalMs?: number;
@@ -23,6 +26,7 @@ export type GenerationChunk = {
 export type ProviderUsageTotals = {
   calls: number;
   promptTokens: number;
+  cachedPromptTokens: number;
   outputTokens: number;
   promptEvalMs: number;
   evalMs: number;
