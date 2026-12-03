@@ -27,13 +27,16 @@ experiments. Judge progress against charter/milestone gates, not token counts
 or number of commits. Evaluate Candidate ideas in bounded batches (default top
 ten relevant, not the full historical archive every review).
 
-### Language and system proposals
+### Engine proposals and open questions
 
-Engine and Product workers record evidenced capability expansion using the
-[proposal procedure](https://app.notion.com/p/4220c600341a8164b65ac9865ab8ded1). Link the proposal from
-the story, run, issue or handover. Orchestrators review proposals for duplicates,
-current support and next action. Link any selected work in GitHub and record its
-disposition in the proposal tracker.
+[Engine proposals and open questions](https://app.notion.com/p/4220c600341a8164b65ac9865ab8ded1)
+is the single intake for new feature support and open contract questions from
+any origin. Workers file a Draft row in Capability proposals (features) or a
+Candidate `kind:decision` Engine issue paired with a Decision record (open
+questions), link it from the handover and continue their ticket. Operator ideas
+arrive through Human Actions. At each intake the Engine orchestrator sweeps those
+sources, checks duplicates and current support, sets the disposition and links
+any adopted work in GitHub without displacing existing priorities.
 
 ### Outcome mining (required on every review)
 
