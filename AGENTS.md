@@ -59,7 +59,7 @@ and fills the disk. Keep external blockers explicit; never bypass gates.
 
 ## Aim
 
-Build reliable native progressive visual software toward the adopted charter.
+Build reliable native progressive visual software toward the adopted [charter](https://app.notion.com/p/42b0c600341a81cd8b75f73309efcb4b).
 Compare consequential alternatives with
 bounded designs and preserve released semantics/diagnostic truth.
 

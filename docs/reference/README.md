@@ -8,7 +8,7 @@ This folder is an entry index, not a second grammar or capability registry.
   the [Notion decision index](https://app.notion.com/p/4220c600341a81f2aaeac4248ab22dd8). Historical release notes, run reports
   and snapshots use paths from the [pinned decision tree](https://github.com/danielyekini/generative-virtual-runtime/tree/773d35bbd4fc4f41ebf86cc8d9bd5d87405956cf/docs/decisions).
 - Performance: latest measured report/handover, not a universal throughput promise.
-- Agent operations: the [Notion operating handbook](https://app.notion.com/p/41f0c600341a81c29928f8467248f25d) and tools/gvr-ops. Product intention: docs/project.
+- Agent operations: the [Notion operating handbook](https://app.notion.com/p/41f0c600341a81c29928f8467248f25d) and tools/gvr-ops. Product intention: the [charter](https://app.notion.com/p/42b0c600341a81cd8b75f73309efcb4b).
 
 Installation generates a compact current-capabilities.md with version/status and
 direct authority links from current sources. It must not rewrite historical

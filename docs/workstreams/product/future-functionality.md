@@ -1,8 +1,8 @@
 # Future functionality for Product scenarios
 
 Owner: Product. Adopted scenario-planning inputs, 2 November 2026. Desired outcomes
-are not current support or a second delivery backlog. Live issues and the
-[roadmap](../../project/roadmap.md) own sequencing and status. Review and revise this
+are not current support or a second delivery backlog. Live issues and
+milestone goal issues own sequencing and status. Review and revise this
 list at each corpus setup as capability evidence and production expectations evolve.
 
 | Desired use case | Expected production behaviour to express in prompts/scripts | Existing planning home |

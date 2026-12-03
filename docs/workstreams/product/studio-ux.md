@@ -250,7 +250,7 @@ audiovisual host paths, provider-backed generative audio, and later milestones).
 **Apply this to every future major capability**, not only the current queue.
 Library collections/tags must make those programs discoverable (for example an
 **Interactive** collection). Agents stop and ask when the surface is undefined;
-they do not skip the surface. Also in the [charter](../../project/charter.md)
+they do not skip the surface. Also in the [charter](https://app.notion.com/p/42b0c600341a81cd8b75f73309efcb4b)
 and [product direction](direction.md). The **product orchestrator** may revise
 this rule (or substitute a user-focused test) if it becomes harmful; record the
 change ([orchestrator process authority](https://app.notion.com/p/42b0c600341a814fbd01d702a3907177)).
