@@ -40,7 +40,7 @@ disposition in the proposal tracker.
 Ordinary runs are ticket-focused and often omit follow-ups. The orchestrator
 **must** actively mine reviewed outcomes for gaps that would otherwise slip —
 do not wait for a worker Findings ticket. For each inspected run, skim the
-clock summary, linked `docs/runs/<lane>/<run-id>/` notes, and issue handover
+clock summary, linked Notion run evidence, and issue handover
 for:
 
 - failure modes, flaky gates, honest Blocked/partial causes
@@ -72,17 +72,7 @@ delegation, with concrete alternatives and recommendation.
 
 ### Process and principle revision (user steering, 3 November 2026)
 
-Orchestrators may **modify any standing process or operating principle** for
-their lane — including authoring/abstraction gates, Studio testing-surface
-criteria, review heuristics and related charter operating principles — when
-evidence or risk warrants it. Example: if over-abstraction may reduce program
-variability, revise the gate or design a **user-focused test** for human
-judgment rather than freezing the prior rule. Update direction/decision notes
-with the supersession. Do not treat user-steered principles as unchangeable
-liturgy. Still out of scope without the user: redefining product vision,
-new paid services, bypassing platform protections. Still out of scope without
-cross-lane agreement: rewriting the other lane's direction or contradictory
-public contract claims.
+Orchestrators may revise reversible procedures within lane authority. Record the evidence, expected improvement and rollback condition. Operator-set priorities, human acceptance requirements, product direction and paid-service adoption require operator steering. Coordinate shared contract changes across lanes.
 
 Record reviewed run IDs and append a review record containing only the inspected run IDs.
 New outcomes arriving during review remain unreviewed for next time. A session

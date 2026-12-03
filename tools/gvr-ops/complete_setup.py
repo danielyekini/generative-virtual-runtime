@@ -11,6 +11,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from ops_state import issue_key
+
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'docs/operations/config.json'
 SELECTS = {
@@ -41,11 +43,11 @@ def read_issues(repo):
     rows = [i for page in pages for i in page if 'pull_request' not in i]
     keys = {}
     for row in rows:
-        match = re.search(r'<!-- gvr-key: ([A-Z0-9]+) -->', row.get('body') or '')
-        if match:
-            if match[1] in keys:
-                raise ValueError('Duplicate stable issue key: ' + match[1])
-            keys[match[1]] = row
+        key = issue_key(row.get('body'))
+        if key:
+            if key in keys:
+                raise ValueError('Duplicate stable issue key: ' + key)
+            keys[key] = row
     return keys
 
 

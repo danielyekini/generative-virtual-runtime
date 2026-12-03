@@ -69,10 +69,7 @@ arithmetic, low error rate), **generation creativity**, and **streaming safety**
 [Authoring friendliness and provider-brand abstraction](https://app.notion.com/p/4220c600341a81cc94afce04ba6d19f8).
 Vendor backends stay behind provider-abstracted host packages; major
 capabilities need Studio testing surfaces before dependent work advances.
-**Orchestrators may revise any of these operating principles/processes** when
-evidence warrants (record supersession; user-focused tests allowed); they may
-not redefine vision or bypass platform constraints
-(`docs/operations/authority.md`, `docs/operations/orchestrator.md`).
+Orchestrators may revise reversible lane procedures with evidence and a rollback condition. Operator-set priorities, required human acceptance and product direction require operator steering. Coordinate shared contracts across lanes.
 
 Acceptance follows the selected work item. Preserve existing regression coverage.
 

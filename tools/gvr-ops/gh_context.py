@@ -5,7 +5,7 @@ No task claims, project writes, token handling or secret output. Agent handles m
 import argparse,json,re,subprocess,os
 from datetime import datetime,timezone
 from pathlib import Path
-from ops_state import clock
+from ops_state import clock, issue_key
 
 QUERY='''query($id:ID!,$after:String){node(id:$id){... on ProjectV2{items(first:100,after:$after){pageInfo{hasNextPage endCursor} nodes{id isArchived fieldValues(first:100){nodes{... on ProjectV2ItemFieldSingleSelectValue{name field{... on ProjectV2SingleSelectField{name}}} ... on ProjectV2ItemFieldNumberValue{number field{... on ProjectV2Field{name}}} ... on ProjectV2ItemFieldTextValue{text field{... on ProjectV2Field{name}}}}} content{... on Issue{number title body url state stateReason labels(first:100){nodes{name}}}}}}}}}'''
 MEMBER_FIELDS='id isArchived project{id} fieldValues(first:100){nodes{... on ProjectV2ItemFieldSingleSelectValue{name field{... on ProjectV2SingleSelectField{name}}} ... on ProjectV2ItemFieldNumberValue{number field{... on ProjectV2Field{name}}} ... on ProjectV2ItemFieldTextValue{text field{... on ProjectV2Field{name}}}}} content{... on Issue{number title body url state stateReason labels(first:100){nodes{name}}}}'
@@ -50,8 +50,7 @@ def normalize(item):
  if not c.get('number'):return None
  fields={v['field']['name']:v.get('name',v.get('number',v.get('text'))) for v in item.get('fieldValues',{}).get('nodes',[]) if v.get('field')}
  if isinstance(fields.get('Status'),str):fields['Status']=next((v for v in ('Candidate','Ready','In progress','Blocked','Human verification','Done','Deferred') if v.casefold()==fields['Status'].casefold()),fields['Status'])
- key=re.search(r'<!-- gvr-key: ([A-Z0-9]+) -->',c.get('body',''))
- return {**c,'isArchived':item.get('isArchived',False),'key':key[1] if key else None,'fields':fields,'labels':[l['name'] for l in c.get('labels',{}).get('nodes',[])]}
+ return {**c,'isArchived':item.get('isArchived',False),'key':issue_key(c.get('body')),'fields':fields,'labels':[l['name'] for l in c.get('labels',{}).get('nodes',[])]}
 class QueueOrderConflict(ValueError):
  pass
 
@@ -116,6 +115,14 @@ def claims_and_handover(records,now=None,agent_id=None):
   expiry=claim.get('expires_at');expired=bool(expiry and datetime.fromisoformat(expiry.replace('Z','+00:00'))<=now)
   recoverable=claim.get('status')=='interrupted' or expired or bool(agent_id and claim.get('agent_id')==agent_id)
  return {'claim':claim,'recoverable':recoverable,'latest_handover':handover}
+def recoverable_items(items, lane, read_comments, agent_id):
+ recovery=[]
+ for i in items:
+  if i and not i.get('isArchived') and i['state']=='OPEN' and i['fields'].get('Status')=='In progress' and i['fields'].get('Workstream','').lower()==lane and 'audience:orchestrator' not in i['labels']:
+   detail=claims_and_handover(read_comments(i['number']),agent_id=agent_id)
+   if detail['recoverable'] or not detail['claim']:recovery.append({'issue':i,**detail})
+ return recovery
+
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--config',default='docs/operations/config.json');ap.add_argument('--lane',choices=['engine','product'],required=True);ap.add_argument('--mode',choices=['route','context','inbox','intake-receipt'],default='route');ap.add_argument('--persona');ap.add_argument('--agent-id',default=os.getenv('GVR_AGENT_ID'));ap.add_argument('--session-id',default=os.getenv('GVR_RUN_ID'));ap.add_argument('--receipt');ap.add_argument('--tool-snapshot');a=ap.parse_args()
  c=json.loads(Path(a.config).read_text())
@@ -142,9 +149,10 @@ def main():
  mail=unacknowledged(mail,receipt,a.lane,a.session_id)
  number=c['clocks'][a.lane]['issue_number']
  state=clock(read_comments(number),a.lane,c['clocks'][a.lane]['review_every'])
+ recovery = [] if mail or state['review_due'] else recoverable_items(items, a.lane, read_comments, a.agent_id)
  queue_conflict=None
  selected=None
- if a.lane=='product':
+ if a.lane=='product' and not recovery:
   try:
    selected=select(items,a.lane)
   except QueueOrderConflict as error:
@@ -153,17 +161,12 @@ def main():
   if a.persona!=a.lane+'-orchestrator':raise SystemExit('Use owning orchestrator persona for inbox mode. This is routing, not security isolation.')
   print(json.dumps({'clock':state,'requests':all_mail,'queue_order_conflict':queue_conflict},indent=2));return
  if a.mode=='route':print(json.dumps({'lane':a.lane,'intake_required':bool(mail or queue_conflict),'queue_order_review_required':bool(queue_conflict),'review_due':state['review_due'],'unreviewed_count':state['unreviewed_count']},indent=2));return
- if queue_conflict:raise SystemExit(queue_conflict)
  if mail or state['review_due']:raise SystemExit('Route to owning orchestrator intake/review first; raw requests are excluded from worker context.')
- recovery=[]
- for i in items:
-  if i and not i.get('isArchived') and i['state']=='OPEN' and i['fields'].get('Status')=='In progress' and i['fields'].get('Workstream','').lower()==a.lane and 'audience:orchestrator' not in i['labels']:
-   detail=claims_and_handover(read_comments(i['number']),agent_id=a.agent_id)
-   if detail['recoverable'] or not detail['claim']:recovery.append({'issue':i,**detail})
+ if queue_conflict:raise SystemExit(queue_conflict)
  if recovery:
   selected=None
  elif a.lane!='product':
   selected=select(items,a.lane)
  detail=claims_and_handover(read_comments(selected['number']),agent_id=a.agent_id) if selected else None
- print(json.dumps({'lane':a.lane,'recoverable_candidates':recovery,'reconcile_recovery_before_new_claim':bool(recovery),'selected_issue':selected,'selected_issue_context':detail,'dependency_and_claim_readback_required':True,'context_paths':[c['paths']['charter'],c['paths'][a.lane+'_direction']]},indent=2))
+ print(json.dumps({'lane':a.lane,'recoverable_candidates':recovery,'reconcile_recovery_before_new_claim':bool(recovery),'selected_issue':selected,'selected_issue_context':detail,'dependency_and_claim_readback_required':True,'context_paths':list(dict.fromkeys(['https://app.notion.com/p/41f0c600341a81c29928f8467248f25d'] + re.findall(r'https://app\.notion\.com/p/[0-9a-f]{32}', (selected or {}).get('body',''))))},indent=2))
 if __name__=='__main__':main()

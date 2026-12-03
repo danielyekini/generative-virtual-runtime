@@ -2,22 +2,17 @@
 
 ## Startup (minimal context)
 
-1. Read charter, own direction file and routing config. Query live GitHub state.
-2. Ask the intake router whether own orchestrator has untriaged requests or the
-   review clock is due. It returns only route flags, not private request bodies.
-   If needed, switch to that orchestrator persona for intake/review, then return.
-3. Claim the highest ordered Ready item for this lane whose dependencies and
-   decision gates are satisfied. Read its latest relevant handover + contracts.
-4. Resume one's recoverable interrupted task before claiming a duplicate. If
-   Ready is empty, perform an orchestrator replenish pass; do not ask the user
-   to supply an issue number or infer requirements from old reports.
+1. Load the canonical worker skill and [Notion handbook](https://app.notion.com/p/41f0c600341a81c29928f8467248f25d). Check lane human actions for unapplied answers. Switch to the owning orchestrator to reconcile them, then refresh GitHub.
+2. Read route flags. Process incoming requests and due reviews before worker dispatch. Keep private negotiations in orchestrator context.
+3. Inspect recoverable ownership and the marked handover before any new claim. Otherwise select eligible Ready work in board order. If empty, route to the orchestrator.
+4. Identify the deliverable, its exact Notion record, write access, dependencies and verification gate.
 
 Start implementation promptly. Default run budget: 60-90 minutes of focused
 work, adjustable to task evidence. This is a stopping/replanning checkpoint,
 not a false completion promise. Aim to complete **more than one ticket per run**
 when budget allows (user direction, 2 November 2026). After each ticket is
 merged and handed over, re-check routing and claim the next ready item with
-satisfied dependencies. Each ticket keeps its own branch/PR and handover.
+satisfied dependencies. Each ticket keeps its own handover. Code changes use an isolated branch and PR.
 
 ## Claim and concurrency
 
@@ -44,7 +39,9 @@ working link/build. Mark unresolved human acceptance honestly.
 
 ## Finish
 
-Create a PR linked to its issue (Closes # only when the issue is truly complete).
+For research or design, publish the finding, alternatives, evidence, limitations, owner and disposition on the exact Notion record. Pair a reviewable human gate with Human Actions and Human verification. Finish with the common handover and terminal event below.
+
+For repository changes, create a PR linked to its issue (Closes # only when the issue is truly complete).
 Run applicable checks, examine final diff, then self-merge when acceptance is
 satisfied and repository permissions/protections allow it. No mandatory reviewer
 or Product Review loop. Never bypass protections or close unfinished parent
@@ -57,7 +54,7 @@ branch and **remove its git worktree** (`git worktree remove` + prune) per
 the disk. Do not claim Done while your merged worktree still exists. Never
 remove another agent’s in-flight worktree.
 
-Append concise handover to the issue and link committed evidence. Evidence
+Append concise handover to the issue and link the exact Notion evidence record. Evidence
 is captured from the measured revision; refresh only affected checks if code
 changes. Project status: Done only for accepted/merged work, Human verification
 when that gate remains, Blocked for an external dependency. Partial work returns
