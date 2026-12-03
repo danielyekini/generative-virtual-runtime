@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { approachFor, loadBenchTasks, rowFromMetrics, summarise, type BenchRow } from "./bench.js";
-import { COMPACT_NUMBERS_RULE, buildGenerationSystem } from "./load-reference.js";
+import { approachFor, loadBenchTasks, rowFromMetrics, stripProvenance, summarise, type BenchRow } from "./bench.js";
+import { COMPACT_NUMBERS_RULE, buildGenerationSystem, loadAuthoringReference } from "./load-reference.js";
 import { OllamaGenerator, ollamaUsage } from "./ollama-adapter.js";
 import { runGenerationPipeline } from "./pipeline.js";
 import type { MotionScriptGenerator, StreamGenerationOptions } from "./types.js";
@@ -141,6 +141,26 @@ describe("bench helpers", () => {
     expect(approachFor({ suite: "quality", id: "x", prompt: "" }, "auto")).toBe("director");
     expect(approachFor({ suite: "held-out", id: "x", prompt: "" }, "auto")).toBe("direct");
     expect(approachFor({ suite: "quality", id: "x", prompt: "" }, "direct")).toBe("direct");
+  });
+
+  it("lean variant drops only the provenance sections of the real reference", () => {
+    const { markdown } = loadAuthoringReference(root);
+    const lean = stripProvenance(markdown);
+    const headings = (s: string) => s.split("\n").filter((l) => /^#{1,6} /.test(l));
+    expect(markdown).toContain("### Input identity");
+    expect(lean).not.toContain("### Input identity");
+    expect(lean).not.toContain("## Snapshot metadata");
+    expect(lean).not.toMatch(/`[0-9a-f]{64}`/); // no SHA-256 rows left
+    const removed = headings(markdown).filter((h) => !headings(lean).includes(h));
+    expect(new Set(removed)).toEqual(new Set(["### Input identity", "## Snapshot metadata"]));
+    // Every authoring section survives verbatim.
+    for (const keep of ["## Compact syntax (released)", "## Construction and streaming rules", "### Node ids must not be reserved words", "## Errors and repair signals"]) {
+      const start = markdown.indexOf(keep);
+      expect(start).toBeGreaterThanOrEqual(0);
+      const next = markdown.slice(start + keep.length).search(/\n#{1,6} /);
+      expect(lean).toContain(markdown.slice(start, next < 0 ? undefined : start + keep.length + next));
+    }
+    expect(lean.length).toBeLessThan(markdown.length * 0.9); // hashes are token-dense: ~13% of chars, ~23% of tokens
   });
 
   it("adds the compact-numbers rule only to the compact variant", () => {

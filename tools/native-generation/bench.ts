@@ -23,10 +23,39 @@ import type { GenerationApproach, GenerationMetrics } from "./types.js";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
 
-export const VARIANTS = {
-  baseline: [] as string[],
-  compact: [COMPACT_NUMBERS_RULE],
-} as const;
+/**
+ * Remove provenance-only sections (source-file SHA-256 table, snapshot metadata)
+ * from the reference text sent to the model. P006 must still *record* them; the
+ * pointer JSON and the snapshot file keep them. ~1,290 of ~5,470 Qwen tokens.
+ */
+export function stripProvenance(referenceMarkdown: string): string {
+  const drop = new Set(["### Input identity", "## Snapshot metadata"]);
+  const out: string[] = [];
+  let skipping: number | null = null; // heading depth being skipped
+  for (const line of referenceMarkdown.split("\n")) {
+    const heading = /^(#{1,6}) /.exec(line);
+    if (heading) {
+      const depth = heading[1]!.length;
+      if (skipping !== null && depth <= skipping) skipping = null;
+      if (skipping === null && drop.has(line.trim())) {
+        skipping = depth;
+        continue;
+      }
+    }
+    if (skipping === null) out.push(line);
+  }
+  return out.join("\n");
+}
+
+type VariantSpec = { extraRules: string[]; reference: (markdown: string) => string };
+const same = (markdown: string) => markdown;
+
+export const VARIANTS: Record<"baseline" | "compact" | "lean" | "lean-compact", VariantSpec> = {
+  baseline: { extraRules: [], reference: same },
+  compact: { extraRules: [COMPACT_NUMBERS_RULE], reference: same },
+  lean: { extraRules: [], reference: stripProvenance },
+  "lean-compact": { extraRules: [COMPACT_NUMBERS_RULE], reference: stripProvenance },
+};
 export type Variant = keyof typeof VARIANTS;
 
 export type BenchTask = { suite: "held-out" | "quality"; id: string; prompt: string };
@@ -141,7 +170,7 @@ async function main(): Promise<void> {
   const suite = argValue("--suite") ?? "all";
   const approachArg = argValue("--approach") ?? "auto";
   const variants = (argValue("--variants") ?? "baseline,compact").split(",").map((s) => s.trim()) as Variant[];
-  for (const v of variants) if (!(v in VARIANTS)) throw new Error(`Unknown variant "${v}" (use baseline|compact)`);
+  for (const v of variants) if (!(v in VARIANTS)) throw new Error(`Unknown variant "${v}" (use ${Object.keys(VARIANTS).join("|")})`);
   const runs = Number(argValue("--runs") ?? "1");
   const maxRepairs = Number(argValue("--max-repairs") ?? "2");
   const only = argValue("--tasks")?.split(",").map((s) => s.trim());
@@ -161,7 +190,8 @@ async function main(): Promise<void> {
     const generator = new OllamaGenerator({ modelId: model });
     console.error(`bench: ${model} num_ctx=${generator.numCtx ?? "ollama default"} num_predict=${generator.numPredict ?? "ollama default"}`);
     for (const variant of variants) {
-      const system = buildGenerationSystem(reference.markdown, [...VARIANTS[variant]]);
+      const spec = VARIANTS[variant];
+      const system = buildGenerationSystem(spec.reference(reference.markdown), spec.extraRules);
       for (const task of tasks) {
         for (let run = 1; run <= runs; run += 1) {
           const approach = approachFor(task, approachArg);
