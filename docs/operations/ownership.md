@@ -2,7 +2,7 @@
 
 | Owner | Default areas | Responsibility |
 | --- | --- | --- |
-| Engine | packages/schema, compiler, runtime, canvas-renderer, native emitter; core benchmarks/fixtures/contracts; relevant docs/languages and design | Language/execution truth, safety/capacity, streaming and native semantics |
+| Engine | packages/schema, compiler, runtime, canvas-renderer, native emitter; core benchmarks/fixtures/contracts; canonical Notion language releases and design decisions, with offline schema-package mirrors | Language/execution truth, safety/capacity, streaming and native semantics |
 | Product | app/playground and later customer/model hosts; UI assets; host adapters; generation prompts/evaluation; Studio/product docs | Human workflows, agent access surfaces, model orchestration and experience |
 | Joint agreement | Scene/event/edit/telemetry contracts, resource/media clocks, package exports, cross-lane host APIs, root config | One named owner on the issue; bounded cross-lane request before changing shared assumptions |
 

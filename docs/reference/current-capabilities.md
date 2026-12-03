@@ -74,11 +74,11 @@ general behaviours, input interaction, audible media, physics, 3D and real model
 generation are future work, not established by the native animation pipeline.
 
 See [grammar](../../packages/schema/src/grammar.ts),
-[compatibility](../languages/compatibility-policy.md),
+[compatibility](https://app.notion.com/p/42b0c600341a813ca63bd949d025a187),
 [evidence index](evidence-index.md) and [capacity decision](https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc).
 P006/E006 own the later tested versioned model-facing syntax reference.
 
 ## Input identity
 
-- `packages/schema/capabilities/releases.json` SHA-256 `bbea1bb2e61caf9626a02de3859a3cb19e10cf92800dc91817ba60753afb8926`
+- `packages/schema/capabilities/releases.json` SHA-256 `7b61c2cd9945d55791e61c8e3af924f0d92a4dc8ef0863cc486a80fa7f55637a`
 - `packages/schema/capabilities/registry.json` SHA-256 `d524e8540c01a02e13d4d4486a30bda763f66f26c46ad253368e3b1a7743fd26`

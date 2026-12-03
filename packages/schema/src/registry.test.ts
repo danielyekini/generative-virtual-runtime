@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,6 +12,8 @@ interface ReleaseVersion {
   status: "released" | "draft" | "prerelease";
   wireVersion?: string;
   file: string;
+  canonicalUrl: string;
+  sha256?: string;
 }
 
 interface Releases {
@@ -100,7 +103,12 @@ describe("capability registry", () => {
       expect(current?.status).toBe("released");
     }
     for (const item of releases.versions) {
-      expect(readFileSync(join(root, item.file), "utf8").length).toBeGreaterThan(0);
+      const payload = readFileSync(join(root, item.file));
+      expect(payload.length).toBeGreaterThan(0);
+      expect(item.canonicalUrl).toMatch(/^https:\/\/app\.notion\.com\/p\/[a-f0-9]{32}$/);
+      if (item.status === "released") {
+        expect(createHash("sha256").update(payload).digest("hex")).toBe(item.sha256);
+      }
       if (item.status !== "released") {
         expect(item.version).not.toBe(releases.languages[item.language].current);
       }
@@ -120,10 +128,8 @@ describe("capability registry", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const name of CAPABILITIES) expect(ids).toContain(name);
 
-    const pending = {
-      motionscript: readFileSync(join(root, "docs/languages/motionscript/versions/pending.md"), "utf8"),
-      "scene-ir": readFileSync(join(root, "docs/languages/scene-ir/versions/pending.md"), "utf8"),
-    };
+    const pending: string[] = JSON.parse(readFileSync(join(root, "packages/schema/capabilities/releases/unreleased.json"), "utf8"));
+    expect(pending).toEqual(registry.capabilities.filter((row) => !row.introducedIn).map((row) => row.id).sort());
 
     for (const capability of registry.capabilities) {
       const cited = [
@@ -152,8 +158,7 @@ describe("capability registry", () => {
           expect(notes, capability.id).toContain(capability.id);
         }
       } else {
-        expect(pending.motionscript, capability.id).toContain(capability.id);
-        expect(pending["scene-ir"], capability.id).toContain(capability.id);
+        expect(pending).toContain(capability.id);
       }
 
       for (const mapping of [capability.adapters.lottie, capability.adapters.svg]) {

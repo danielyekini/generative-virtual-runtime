@@ -79,7 +79,7 @@ Before changing language, schema, compiler, runtime or evaluation support:
 
 1. Read `packages/schema/capabilities/releases.json`.
 2. Read the current MotionScript and Scene IR version files named there.
-3. Read `docs/languages/compatibility-policy.md`.
+3. Read [canonical compatibility policy](https://app.notion.com/p/42b0c600341a813ca63bd949d025a187).
 4. Read touched rows in `packages/schema/capabilities/registry.json`.
 
 ## Authority
@@ -89,13 +89,13 @@ The grammar and schema decide syntax. The registry decides what support is claim
 ## When versions and packages change
 
 - A semantic change updates code, registry, conformance tests, and the version note in the same change.
-- Published version files are immutable. Correct them in a later version that names the earlier one. Edit only `pending.md` until that release.
+- Published version files are immutable. Correct them in a later version that names the earlier one. Develop proposals in Notion. Publish the canonical release page first, read its Markdown payload back, then commit its exact offline mirror, canonicalUrl and SHA-256 in the manifest with the implementation.
 - Bump MotionScript only when its syntax or semantics change. Bump Scene IR only when the validated representation or sampling rules change.
 - Below 1.0, a minor bump is the breaking boundary. Patches are compatible. Do not silently reinterpret older programs.
 - `exact`, `approximate`, and `unsupported` each need a stated scope and a passing conformance test. `exact` is that scope only.
 - Drafts and prereleases do not become the current release. The current pointer must stay equal to the greatest released version, compared numerically (`0.10.0` is newer than `0.9.0`).
-- Package `version` fields are not language versions. The wire strings remain the coarse family ids (`0.1`, `0.2`, …) until a version file says otherwise. Additive features inside a wire family are distinguished by the fuller language release id and by `requiredCapabilities` / `requires`. See `docs/languages/compatibility-policy.md`.
-- Completing a capability already named in a published version file is a package + registry update. A construct only in `pending.md` (for example `geometry.pathMorph`) needs a new version entry before it is claimed.
+- Package `version` fields are not language versions. The wire strings remain the coarse family ids (`0.1`, `0.2`, …) until a version file says otherwise. Additive features inside a wire family are distinguished by the fuller language release id and by `requiredCapabilities` / `requires`. See [canonical compatibility policy](https://app.notion.com/p/42b0c600341a813ca63bd949d025a187).
+- Completing a capability already named in a published version file is a package + registry update. A previously unreleased construct needs a new version entry before it is claimed.
 
 ## Evidence and program preservation
 

@@ -19,369 +19,473 @@
       "version": "0.1.0",
       "status": "released",
       "wireVersion": "0.1",
-      "file": "docs/languages/motionscript/versions/0.1.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.1.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a815cb9dccb4cbcf2aabd",
+      "sha256": "152cb9fe7149763a9d874ffe0f5eea46b0cf369b59f24d289534e4f41239bc08"
     },
     {
       "language": "motionscript",
       "version": "0.2.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.2.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.2.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81b4b5f4c6ba6d16427b",
+      "sha256": "d7d37f35cd668648cf9f4684fda3b3b7bb442b4dcd0b83337fb697468b48e592"
     },
     {
       "language": "motionscript",
       "version": "0.3.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.3.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.3.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8158a3b4daaf64542609",
+      "sha256": "c40af4ed224d93d36b595da831648f5d547de8592ed5e207cbcc5314fa08e127"
     },
     {
       "language": "motionscript",
       "version": "0.4.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.4.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.4.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81e3ac1acb969a32b55a",
+      "sha256": "2789fde1af0cd348f93c2e7638469aa362d8fb5ef5158ac114c03a79769a7251"
     },
     {
       "language": "motionscript",
       "version": "0.5.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.5.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.5.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a811aabaff88ea0d8526c",
+      "sha256": "afe19e7684d23d891bf9b6fa7fb67d79fb2432c3dfcccc1603423cca905cf69c"
     },
     {
       "language": "motionscript",
       "version": "0.6.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.6.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.6.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a812ab325ebfdbd6c22c7",
+      "sha256": "7e18745f84c97f394b4c239f0940eb7d54e9d5a3827d2b06d925ed580135c775"
     },
     {
       "language": "motionscript",
       "version": "0.7.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.7.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.7.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a810e8331c3090c8b0ca3",
+      "sha256": "aec4659f63762fa42db845f5a534df27818a549ed70be5e8750a3794d79716dc"
     },
     {
       "language": "motionscript",
       "version": "0.8.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.8.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.8.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a810c92c9eb28ed049c3a",
+      "sha256": "0995d07a025714c4171560d7f9d92c8de283479838dbca3351d6cefef7c6d6bd"
     },
     {
       "language": "motionscript",
       "version": "0.9.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.9.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.9.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81868944e51d948cfba9",
+      "sha256": "2f3709f3eeb1fccdbaa28e98d5923467a944c24af978e2349e89a7c3569137d5"
     },
     {
       "language": "motionscript",
       "version": "0.10.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.10.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.10.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a812cab9acbb9b6ac0941",
+      "sha256": "55b7fd2fe2394735389ffd2307a728440c389fbf0b0c2453b3caa72103871d2d"
     },
     {
       "language": "motionscript",
       "version": "0.11.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.11.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.11.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a818f9d59daf5834ba667",
+      "sha256": "5d57e15907d89a9ea9d1ee20744b3be06487a936355ffae03e05f16609aa9547"
     },
     {
       "language": "motionscript",
       "version": "0.12.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.12.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.12.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8166b618e61d2d08336d",
+      "sha256": "451ae9790bc2c28e481b6a8bec97661eba37c9ee5b042379cc4ef29f792c2e9b"
     },
     {
       "language": "motionscript",
       "version": "0.13.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.13.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.13.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81b89398f17718720da8",
+      "sha256": "024f1d0ba4276e60a90f812a3616c6ab37adc1b4bac88cc5cb0f6b549e64917c"
     },
     {
       "language": "motionscript",
       "version": "0.14.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.14.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.14.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8107ac9bd59817da027f",
+      "sha256": "e55c494e17b67a119a75c24265a38a2f3fe7772eae38b55f8faac5fe0291c61a"
     },
     {
       "language": "motionscript",
       "version": "0.15.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.15.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.15.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81f691bcedcf23bb0945",
+      "sha256": "81569c840f1c0aeca891c1bb02c34d0d19a8d6ffe21043a84e770ea602d0eda4"
     },
     {
       "language": "motionscript",
       "version": "0.16.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.16.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.16.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8116a22afefe8307c75b",
+      "sha256": "a51066714fd02b662490c5080e522469b2594e4782251cae56a0a0ff289d65e0"
     },
     {
       "language": "motionscript",
       "version": "0.17.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.17.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.17.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81b5a892c86de9a08eed",
+      "sha256": "31c563254d4963d56e119ed2d84d714e17123c16828847d1361933da296ce7eb"
     },
     {
       "language": "motionscript",
       "version": "0.18.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.18.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.18.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a813fa3fadead2f415192",
+      "sha256": "686ca6f21f095c72ee90898ba6d86b29ae6848e9687fad358e41fb3557891443"
     },
     {
       "language": "motionscript",
       "version": "0.19.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.19.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.19.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81fa880ede9438ca5c61",
+      "sha256": "e2bead7f992ce89ed9608048e2171dbf6be2089256f898c9947c7f305a08b607"
     },
     {
       "language": "motionscript",
       "version": "0.20.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.20.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.20.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a817ead0de0226b670461",
+      "sha256": "55314eb50296a6b5d142ff15a9f083ea02ab0d6466b58b73f4ccd4fa2dc929b8"
     },
     {
       "language": "motionscript",
       "version": "0.21.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.21.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.21.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81fdbb56cb7fc1e11d73",
+      "sha256": "e76a4284361b766feda5fbd8352256c63eb3d0b3c73cb0622b7161e4b80a520c"
     },
     {
       "language": "motionscript",
       "version": "0.22.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.22.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.22.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a815e82dbdda903d9afcc",
+      "sha256": "398419fb22bedda11e9108491a380ff1c2fabb2aacd12b4c79dc49d68c9c61ea"
     },
     {
       "language": "motionscript",
       "version": "0.23.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.23.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.23.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81208686dc798513d427",
+      "sha256": "e981aa6e702a5d9b693f9bd2bd399154570a2011f8f94083087da6e0cb4223da"
     },
     {
       "language": "motionscript",
       "version": "0.24.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.24.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.24.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81389a83ce72ffd9cede",
+      "sha256": "d1dcd763f4552ee57e8a2425b6c7f9d28108bdd6566368ec8187d911f28181d8"
     },
     {
       "language": "motionscript",
       "version": "0.25.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.25.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.25.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81a2966cd3211a600123",
+      "sha256": "004ee1cc35120143f29ebc14b7b9f98eba0bdf59917e4747d0db2ce1f6c5e9c3"
     },
     {
       "language": "motionscript",
       "version": "0.26.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/motionscript/versions/0.26.0.md"
+      "file": "packages/schema/capabilities/releases/motionscript/0.26.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81459d83ea91b3ceebce",
+      "sha256": "963d9f151159a497edc77bbcc59e25ac1396ce8e4e31d9be91b878aec24fdd75"
     },
     {
       "language": "motionscript",
       "version": "pending",
       "status": "draft",
-      "file": "docs/languages/motionscript/versions/pending.md"
+      "file": "packages/schema/capabilities/releases/unreleased.json",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81609348ee28b12610b6"
     },
     {
       "language": "scene-ir",
       "version": "0.1.0",
       "status": "released",
       "wireVersion": "0.1",
-      "file": "docs/languages/scene-ir/versions/0.1.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.1.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81498372d9b0e8f5e386",
+      "sha256": "a9900d151a64c50d9850d0a13b94c07b04877da0ddfc0dc1a5c750d94d0a5849"
     },
     {
       "language": "scene-ir",
       "version": "0.2.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.2.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.2.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a815f8c76c14b5e3d9ce1",
+      "sha256": "230e9c2f7c81a86169d1ce667165b77b9bd191e5893f3cf761f9ecc9e5cdf5a1"
     },
     {
       "language": "scene-ir",
       "version": "0.3.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.3.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.3.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a813ba567e70d3b16d6d0",
+      "sha256": "e575f855a052c5d5a6603a5d8aa875fe3129b977d72c504670b28e6f9b1ac9cb"
     },
     {
       "language": "scene-ir",
       "version": "0.4.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.4.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.4.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a813b904ee78bb8a361f2",
+      "sha256": "337d47b25e6fc58bc30aa171f96af85af08e6ca60641d19f62dd617ba0eae132"
     },
     {
       "language": "scene-ir",
       "version": "0.5.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.5.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.5.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81c5b6c8c579436adb8c",
+      "sha256": "48a9681b7a215920bb2c9e7d1a20ab1a882d1f779f214f10abfe8b94f3ce1ada"
     },
     {
       "language": "scene-ir",
       "version": "0.6.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.6.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.6.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8146bd4ac0b49629a34d",
+      "sha256": "6356afb46511cfd10e7d58506aa82192e80bd17b26d680133e966b295de791c7"
     },
     {
       "language": "scene-ir",
       "version": "0.7.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.7.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.7.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a815c8679efc1cefa9e66",
+      "sha256": "357573e6185a819dadd4e07f5a2d895da9a683a6f3ef96b7e18bd85e1a0b377e"
     },
     {
       "language": "scene-ir",
       "version": "0.8.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.8.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.8.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81939d4df0c4f4bed6ae",
+      "sha256": "a299dc1651f1d03e07796830ee3a404e47ed6aa8b542a0f73f2741ae2f5226f4"
     },
     {
       "language": "scene-ir",
       "version": "0.9.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.9.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.9.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8148b606fe49eafd87f8",
+      "sha256": "2d6a420503d8644aad976b79cd8ff5c1683e6a0954049d49f3e924a424eb42d4"
     },
     {
       "language": "scene-ir",
       "version": "0.10.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.10.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.10.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81148680ec06fa6362cb",
+      "sha256": "b83390bc13eed5a12da3283c02b1688ebf6ba09a2de6ea9d97e2f561e9a55f45"
     },
     {
       "language": "scene-ir",
       "version": "0.11.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.11.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.11.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a815a9404c81ae5c8abfc",
+      "sha256": "7d070bed522e8b06ae3e94dbd585572898eec411ac020a697d99c8509ea2fc22"
     },
     {
       "language": "scene-ir",
       "version": "0.12.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.12.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.12.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81d99b65f53ef8752d64",
+      "sha256": "d7ccfe0301dd4e32fb33ed144aec8cdeed563c14ed0ebd3f5bdc7618635ac27a"
     },
     {
       "language": "scene-ir",
       "version": "0.13.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.13.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.13.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a816f8e3edbe44259da1b",
+      "sha256": "4c7993fdb5e6f77b80de44bef01d76f79562c8287ee142ce153ef0254c12822f"
     },
     {
       "language": "scene-ir",
       "version": "0.14.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.14.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.14.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a817ea88af5c5ed0c2dbc",
+      "sha256": "b016fbbbd37b2ac7d0459ec70519b6f8abb2381ec400325074d8efe871aca820"
     },
     {
       "language": "scene-ir",
       "version": "0.15.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.15.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.15.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8142af45e1471b234a04",
+      "sha256": "55a63d2463c956a65249879f30c6cd3252d79fb1cb07742945409f9ed370effb"
     },
     {
       "language": "scene-ir",
       "version": "0.16.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.16.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.16.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8175b0a2c6efcfd6f33e",
+      "sha256": "79e2eb59916fa9596c2529a1fa589439518187f09d310b919c87016f3050607e"
     },
     {
       "language": "scene-ir",
       "version": "0.17.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.17.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.17.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a819db481fc4cb3016e40",
+      "sha256": "be9bcdfc19b439c457cea7ef2e271f97c06c360aa96074744c587daef72b7d7a"
     },
     {
       "language": "scene-ir",
       "version": "0.18.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.18.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.18.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a8182a867c28531ce5251",
+      "sha256": "e3e70ed0234f780456b8151dc105dacf97c2c60079e07d2e2cc7a6be0af4cce1"
     },
     {
       "language": "scene-ir",
       "version": "0.19.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.19.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.19.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81b18a46f3205ecf8339",
+      "sha256": "4981bd62caffe5a42697aed91a4f83d264268eabf0a9b6a5e4f8aa2c668c11e7"
     },
     {
       "language": "scene-ir",
       "version": "0.20.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.20.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.20.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81beba96c9c123bbc8bd",
+      "sha256": "fcc6b1fb2152d27928acda9d6c2cb9a53bab45bdfc3ee6d78ec954b6c57e91ca"
     },
     {
       "language": "scene-ir",
       "version": "0.21.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.21.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.21.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a812ebaa5c9f26eb87a38",
+      "sha256": "eaee3fa14dbd25f20b687610a70a9ac9c65fcb22a90a663ae6e7adea5a8465f1"
     },
     {
       "language": "scene-ir",
       "version": "0.22.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.22.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.22.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81d9bebecab78a3954d4",
+      "sha256": "85f7ad415ff9b496ef3587aec52cb7bc6801a8dba6fea1775eb3e72975ba4cff"
     },
     {
       "language": "scene-ir",
       "version": "0.23.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.23.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.23.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a813eb43dda9155b758a0",
+      "sha256": "001778b53e2644ae9ea9c0308c9635c7113f95189cce23c601cee05996cb533f"
     },
     {
       "language": "scene-ir",
       "version": "0.24.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.24.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.24.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a815a97f2d1fc43af3182",
+      "sha256": "b4fd6d06fda735904a32bcdecf86b1b24adbb19d6aed113d8d5ce3c72204362e"
     },
     {
       "language": "scene-ir",
       "version": "0.25.0",
       "status": "released",
       "wireVersion": "0.2",
-      "file": "docs/languages/scene-ir/versions/0.25.0.md"
+      "file": "packages/schema/capabilities/releases/scene-ir/0.25.0.md",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81529322e070c02a2d58",
+      "sha256": "d968db910089b184a2be67d154dca6180ff87e7762c2143ef143f2ce453f6d69"
     },
     {
       "language": "scene-ir",
       "version": "pending",
       "status": "draft",
-      "file": "docs/languages/scene-ir/versions/pending.md"
+      "file": "packages/schema/capabilities/releases/unreleased.json",
+      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81609348ee28b12610b6"
     }
   ],
   "combinations": [

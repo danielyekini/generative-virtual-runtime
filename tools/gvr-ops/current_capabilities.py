@@ -48,7 +48,7 @@ def render(root=ROOT):
              'general behaviours, input interaction, audible media, physics, 3D and real model',
              'generation are future work, not established by the native animation pipeline.', '',
              'See [grammar](../../packages/schema/src/grammar.ts),',
-             '[compatibility](../languages/compatibility-policy.md),',
+             '[compatibility](https://app.notion.com/p/42b0c600341a813ca63bd949d025a187),',
              '[evidence index](evidence-index.md) and [capacity decision](https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc).',
              'P006/E006 own the later tested versioned model-facing syntax reference.', '',
              '## Input identity', '']

@@ -8,12 +8,9 @@ report, source/program revision or published language release was moved/replaced
 | README.md / AGENTS.md | Current navigation/process | charter + operations | Use charter and operating rules |
 | .cursor/rules/language-versions.mdc | Established version rules + superseded aim | root AGENTS + compatibility policy | Keep version safeguards |
 | packages/schema/capabilities/{releases,registry}.json | Established contract/support authority | same paths | Unchanged; generated reference links here |
-| docs/languages/*/versions/*.md | Established released contract; pending proposals separately | release pointers | Published versions immutable; no semantic bump |
-| `pending.md` language notes | Editable native candidates | charter and selected work item | Schedule work through the owning stream |
-| docs/languages/design-goals.md | Current authoring guidance | charter for product intent | Retain quality/evidence goals; not a cap on new charter work |
-| docs/languages/compatibility-policy.md | Established version contract | same path | Preserve version and conformance rules |
-| docs/languages/authoring-guide.md | Tested examples + observed recipes | grammar, scoped conformance | Retain; P006/E006 later build tested model reference |
-| docs/languages/evolution-policy.md | Current design guidance | operations/design.md + release process | Retain alternatives/evidence rubric; bounded lane decisions |
+| [Language releases](https://app.notion.com/p/42b0c600341a8172ae8fea2609439711) | Canonical immutable Notion release payloads | Manifest links and offline mirrors in packages/schema/capabilities/releases | CI checks every digest |
+| [Compatibility](https://app.notion.com/p/42b0c600341a813ca63bd949d025a187) and [proposal procedure](https://app.notion.com/p/4220c600341a8164b65ac9865ab8ded1) | Language change and review | Notion | [Unreleased dispositions](https://app.notion.com/p/42b0c600341a81609348ee28b12610b6) |
+| [Authoring recipes](https://app.notion.com/p/42b0c600341a8192baa9eb2bdd6d8074) | Evidence and worked examples | Notion and pinned executable fixtures | Generated reference links here |
 | [Authoring index](https://github.com/danielyekini/generative-virtual-runtime/blob/fcdc124afeb0147760d054cd0a3e33d28b3b55ac/docs/authoring/README.md) and story materials | Navigation and historical evidence | [Native Story Cycle](https://app.notion.com/p/41f0c600341a8167bea8f6d81a144341) | Preserve historical results and program identities |
 | [Registry specification](https://github.com/danielyekini/generative-virtual-runtime/blob/fcdc124afeb0147760d054cd0a3e33d28b3b55ac/docs/authoring/sample-registry-spec.md) | Established storage and provenance | [Sample registry and immutable program revisions](https://app.notion.com/p/4200c600341a81698421d5cafad36518) | Preserve immutable revisions and separate verification pointers |
 | [Archived evaluation runs](https://app.notion.com/p/41f0c600341a8103a6dfdae8044930ba) | Historical evidence | immutable recorded revisions | Unchanged, including pre-merge PR #11 footer |

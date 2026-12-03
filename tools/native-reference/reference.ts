@@ -252,7 +252,7 @@ Essentials:
   no other writer may touch them. Send every writer of a loop before the first
   seal. Prefer this over \`t % P\` expressions (\`timing.cyclicScopes\`).
 
-Hard excludes for generation: invented loops/functions/packages; \`pending.md\`
+Hard excludes for generation: invented loops/functions/packages; \`unreleased proposal\`
 constructs; unsupported registry rows presented as syntax.
 `;
 
@@ -404,13 +404,13 @@ export function generateReference(options?: {
       "",
       "## Hard excludes",
       "",
-      "- Roadmaps, backlog queues, and `pending.md` candidates as if released",
+      "- Roadmaps, backlog queues, and `unreleased proposal` candidates as if released",
       "- Invented loop / function / package syntax",
       "- Presenting unsupported or merely untested registry rows as available syntax",
       "",
       "## Link-outs (not inlined)",
       "",
-      "- `docs/languages/authoring-guide.md`",
+      "- [MotionScript authoring recipes](https://app.notion.com/p/42b0c600341a8192baa9eb2bdd6d8074)",
       "- [Practical capacity decision](https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc)",
       "- [Streaming execution observation](https://app.notion.com/p/4220c600341a8136a747f683f3a79085)",
       "- [Engine design decisions](https://app.notion.com/p/4220c600341a81f2aaeac4248ab22dd8) (navigation only)",
@@ -513,7 +513,7 @@ export function checkReference(root = REPO_ROOT): CheckResult {
         errors.push(`Unsupported capability ${id} incorrectly listed as required.`);
       }
     }
-    const banned = ["pending.md as released", "Invented loop"];
+    const banned = ["unreleased proposal as released", "Invented loop"];
     // Soft content checks: required sections
     for (const needle of [
       "## Required capability profile",

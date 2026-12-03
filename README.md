@@ -88,7 +88,7 @@ Default logical size is 1280×720. Time is milliseconds; angles are radians, clo
 
 ### Not yet in a published language
 
-These ids are listed in `docs/languages/*/versions/pending.md` and are **unsupported** in compiler, runtime, and renderer until a version lands them:
+These ids are listed in the [unreleased capability record](https://app.notion.com/p/42b0c600341a81609348ee28b12610b6) and are **unsupported** in compiler, runtime, and renderer until a version lands them:
 
 `transform.skew`, `transform.autoOrient`, `geometry.repeater`, `geometry.mergePaths`, `text.animators`.
 
@@ -107,7 +107,7 @@ Capability growth follows the adopted charter and live lane priorities. Pending 
 | `@gvr/motionscript-emitter` | Scene IR → MotionScript |
 | `@gvr/playground` | Studio (`app/playground`) |
 
-Fixtures: `fixtures/ir`, `fixtures/meanings`, `fixtures/motionscript`. Language notes: `docs/languages/`. Compatibility rules: [`docs/languages/compatibility-policy.md`](docs/languages/compatibility-policy.md).
+Fixtures: `fixtures/ir`, `fixtures/meanings`, `fixtures/motionscript`. [Canonical language releases](https://app.notion.com/p/42b0c600341a8172ae8fea2609439711) · [Compatibility policy](https://app.notion.com/p/42b0c600341a813ca63bd949d025a187).
 
 ---
 
