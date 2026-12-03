@@ -80,5 +80,5 @@ P006/E006 own the later tested versioned model-facing syntax reference.
 
 ## Input identity
 
-- `packages/schema/capabilities/releases.json` SHA-256 `7b61c2cd9945d55791e61c8e3af924f0d92a4dc8ef0863cc486a80fa7f55637a`
+- `packages/schema/capabilities/releases.json` SHA-256 `0de26c8ca1118f1cdd500715b9d43076dd0ce9eb2b6cdf26681e686153f8c54b`
 - `packages/schema/capabilities/registry.json` SHA-256 `d524e8540c01a02e13d4d4486a30bda763f66f26c46ad253368e3b1a7743fd26`

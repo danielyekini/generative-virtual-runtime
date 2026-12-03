@@ -1,13 +1,13 @@
 {
   "generatorVersion": "0.1.0",
-  "generatedAt": "2026-12-03T01:07:24.820Z",
+  "generatedAt": "2026-12-03T01:35:21.303Z",
   "motionscript": "0.26.0",
   "sceneIr": "0.25.0",
   "wireVersion": "0.2",
   "packageVersion": "0.1.25",
   "releaseId": "ms-0.26.0_sir-0.25.0",
-  "fingerprint": "53590e2fe300e8d8fa861897011286155b099241a2a838db9d6b651e2fbfe297",
-  "fingerprint8": "53590e2f",
+  "fingerprint": "6b6bf8aa985d4bb5fac0d4f26d59a50fdc7c905f89f3bff4d80ba93a6bff755a",
+  "fingerprint8": "6b6bf8aa",
   "estimatedTokensUtf16Div4": 4485,
   "byteLengthUtf8": 17951,
   "requiredCapabilities": [
@@ -71,7 +71,7 @@
     "compositing.blend"
   ],
   "authorities": {
-    "packages/schema/capabilities/releases.json": "7b61c2cd9945d55791e61c8e3af924f0d92a4dc8ef0863cc486a80fa7f55637a",
+    "packages/schema/capabilities/releases.json": "0de26c8ca1118f1cdd500715b9d43076dd0ce9eb2b6cdf26681e686153f8c54b",
     "packages/schema/capabilities/releases/motionscript/0.26.0.md": "963d9f151159a497edc77bbcc59e25ac1396ce8e4e31d9be91b878aec24fdd75",
     "packages/schema/capabilities/releases/scene-ir/0.25.0.md": "d968db910089b184a2be67d154dca6180ff87e7762c2143ef143f2ce453f6d69",
     "packages/schema/capabilities/registry.json": "d524e8540c01a02e13d4d4486a30bda763f66f26c46ad253368e3b1a7743fd26",
@@ -88,6 +88,6 @@
     "fixtures/motionscript/streaming/sealed-history-bad.ms": "7e4a4f1b0110f0a8b74a660d32c5d1dbbb3edc73654016a1399174abbf4fbb91",
     "fixtures/motionscript/streaming/early-seal-empty.ms": "125d33eafbbc5393112e37a916a67b50707c5e12eee39fdf1a8a3abbbd616936"
   },
-  "snapshot": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-53590e2f.md",
-  "metadata": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-53590e2f.json"
+  "snapshot": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-6b6bf8aa.md",
+  "metadata": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-6b6bf8aa.json"
 }

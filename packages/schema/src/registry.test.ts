@@ -128,9 +128,6 @@ describe("capability registry", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const name of CAPABILITIES) expect(ids).toContain(name);
 
-    const pending: string[] = JSON.parse(readFileSync(join(root, "packages/schema/capabilities/releases/unreleased.json"), "utf8"));
-    expect(pending).toEqual(registry.capabilities.filter((row) => !row.introducedIn).map((row) => row.id).sort());
-
     for (const capability of registry.capabilities) {
       const cited = [
         ...capability.conformanceTests,
@@ -158,7 +155,11 @@ describe("capability registry", () => {
           expect(notes, capability.id).toContain(capability.id);
         }
       } else {
-        expect(pending).toContain(capability.id);
+        // The registry is the only declaration of unreleased capabilities:
+        // a row without introducedIn claims no support at any layer.
+        expect([capability.support.compiler, capability.support.runtime, capability.support.renderer], capability.id).not.toContain(
+          "supported",
+        );
       }
 
       for (const mapping of [capability.adapters.lottie, capability.adapters.svg]) {

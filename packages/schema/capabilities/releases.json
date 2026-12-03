@@ -249,13 +249,6 @@
       "sha256": "963d9f151159a497edc77bbcc59e25ac1396ce8e4e31d9be91b878aec24fdd75"
     },
     {
-      "language": "motionscript",
-      "version": "pending",
-      "status": "draft",
-      "file": "packages/schema/capabilities/releases/unreleased.json",
-      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81609348ee28b12610b6"
-    },
-    {
       "language": "scene-ir",
       "version": "0.1.0",
       "status": "released",
@@ -479,13 +472,6 @@
       "file": "packages/schema/capabilities/releases/scene-ir/0.25.0.md",
       "canonicalUrl": "https://app.notion.com/p/42b0c600341a81529322e070c02a2d58",
       "sha256": "d968db910089b184a2be67d154dca6180ff87e7762c2143ef143f2ce453f6d69"
-    },
-    {
-      "language": "scene-ir",
-      "version": "pending",
-      "status": "draft",
-      "file": "packages/schema/capabilities/releases/unreleased.json",
-      "canonicalUrl": "https://app.notion.com/p/42b0c600341a81609348ee28b12610b6"
     }
   ],
   "combinations": [

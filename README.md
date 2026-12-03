@@ -88,9 +88,7 @@ Default logical size is 1280×720. Time is milliseconds; angles are radians, clo
 
 ### Not yet in a published language
 
-These ids are listed in the [unreleased capability record](https://app.notion.com/p/42b0c600341a81609348ee28b12610b6) and are **unsupported** in compiler, runtime, and renderer until a version lands them:
-
-`transform.skew`, `transform.autoOrient`, `geometry.repeater`, `geometry.mergePaths`, `text.animators`.
+Rows in `packages/schema/capabilities/registry.json` without `introducedIn` are **unsupported** in compiler, runtime, and renderer. The registry is the only list; a row there does not schedule work, and some ids (such as `transform.autoOrient`, stopped by E054) are declared only so diagnostics stay truthful. Dispositions live in the linked Decision records.
 
 Capability growth follows the adopted charter and live lane priorities. Pending registry rows describe unsupported proposals. Consequential new execution models require a recorded design decision.
 
