@@ -1,5 +1,5 @@
 /**
- * Generate side-panel chrome (P019 / P022 / studio-ux Generate mode).
+ * Generate side-panel chrome (P019 / P022 / Studio UX specification, Generate mode).
  */
 import type { GenerationApproach } from "../../../../tools/native-generation/types";
 import {
@@ -284,7 +284,7 @@ export function renderGeneratePanel(
   }
   const ready = state.modelReadiness === "ready";
   ui.approach.disabled = state.running;
-  // studio-ux: grey the model selector and keep Send inactive until a model is confirmed ready.
+  // Studio UX specification: grey the model selector and keep Send inactive until a model is confirmed ready.
   ui.model.disabled = state.running || !ready;
   ui.model.closest(".generate-chip")?.classList.toggle("is-unready", !ready);
   ui.model.title =

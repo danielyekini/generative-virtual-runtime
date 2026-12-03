@@ -1,5 +1,5 @@
 /**
- * Studio Player page (P001, docs/workstreams/product/studio-ux.md "Player").
+ * Studio Player page (P001, Studio UX specification "Player": https://app.notion.com/p/42b0c600341a819fa0aed7f0ad05fc71).
  * One loaded program; nothing runs until Run (or the Autoplay option).
  */
 import { CanvasRenderer } from "@gvr/canvas-renderer";
@@ -808,7 +808,7 @@ const library = new LibraryPage(catalogue, {
       return;
     }
     showPlayer();
-    // studio-ux P027: a Library load exits Generate and shows the program in Source.
+    // Studio UX specification, P027: a Library load exits Generate and shows the program in Source.
     if (generateMode) leaveGenerateMode(true);
     if (entry.key !== loaded?.key) openProgram(entry);
     else history.replaceState(null, "", `#p/${encodeURIComponent(entry.key)}`);

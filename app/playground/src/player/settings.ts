@@ -1,7 +1,7 @@
 /** Player preferences and recent programs. Storage can be blocked; every read falls back. */
 import { canonicalProgramKey } from "./program-keys";
 export interface PlayerSettings {
-  /** Run as soon as a program is opened. Off by default (studio-ux.md). */
+  /** Run as soon as a program is opened. Off by default (Studio UX specification in Notion). */
   autoplay: boolean;
   sourceOpen: boolean;
   sourceWidth: number;

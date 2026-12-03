@@ -111,7 +111,7 @@ Fixtures: `fixtures/ir`, `fixtures/meanings`, `fixtures/motionscript`. [Canonica
 
 ## Studio
 
-`npm run dev:renderer` opens the Studio **Player** at `http://localhost:5173` ([UX spec](docs/workstreams/product/studio-ux.md)).
+`npm run dev:renderer` opens the Studio **Player** at `http://localhost:5173` ([UX spec](https://app.notion.com/p/42b0c600341a819fa0aed7f0ad05fc71)).
 
 - **Landing:** an empty player. **Library** (header, or the canvas prompt and recent programs) opens a temporary program picker until the Library page lands (P014). Opening loads the program; nothing runs until **Run** (Ctrl/⌘+Enter). Autoplay on open is a ⚙ option, off by default. `#p/<key>` names the loaded program.
 - **Layout:** header (program, Run, Stream, Source, Fullscreen, ⚙), canvas, transport and tape track (click/drag to seek), and a collapsible bottom panel with **Diagnostics**, **Scene** and **Report**. The **Source** panel (right, closed by default, `E`) is for quick edits and re-Run; diagnostics list line, column, code, message and recovery and jump to the span. Source is never replaced on failure.
@@ -124,7 +124,7 @@ Fixtures: `fixtures/ir`, `fixtures/meanings`, `fixtures/motionscript`. [Canonica
 
 ## Measurement and resource policy
 
-Run `npm run benchmark -- --out work/benchmark` for browser compile/frame/queue/resource measurements on three pinned stories. Use `npm run benchmark -- --out work/captures --correctness` for before/after renderer evidence. Enable Studio diagnostics with `?telemetry=1#studio`, then call `window.__gvrTelemetry()` for JSON-compatible results. See [metric definitions and limitations](docs/telemetry.md).
+Run `npm run benchmark -- --out work/benchmark` for browser compile/frame/queue/resource measurements on three pinned stories. Use `npm run benchmark -- --out work/captures --correctness` for before/after renderer evidence. Enable Studio diagnostics with `?telemetry=1#studio`, then call `window.__gvrTelemetry()` for JSON-compatible results. See [metric definitions and limitations](evaluation/bench/README.md).
 
 Resource settings are provisional. The current decoded source ceiling is 4 MiB, enforced for full and incremental compilation. This accommodates the 1.93 MB Crane workload while retaining bounded rejection. Duration remains 60 seconds; scene/geometry/expression limits remain in [`limits.ts`](packages/schema/src/limits.ts). Larger acceptance does not establish smooth playback or promote historical quarantined fixtures.
 

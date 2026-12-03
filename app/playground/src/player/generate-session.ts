@@ -51,7 +51,7 @@ export type GenerateMessage = {
 export type SystemPromptKind = "director" | "motionscript";
 export type SystemPrompts = Record<SystemPromptKind, string>;
 
-/** Parts a tester can include in the Copy payload (studio-ux Generate ⋯ menu). */
+/** Parts a tester can include in the Copy payload (Studio UX specification, Generate ⋯ menu). */
 export type CopyPart = "prompts" | "motionscript" | "director" | "system" | "retries" | "logs";
 export const COPY_PARTS: ReadonlyArray<{ id: CopyPart; label: string }> = [
   { id: "prompts", label: "Human prompts" },

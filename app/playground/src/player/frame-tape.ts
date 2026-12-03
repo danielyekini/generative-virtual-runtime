@@ -1,5 +1,5 @@
 /**
- * Frame tape (P016, studio-ux.md "Frame tape" / "Frame-tape states").
+ * Frame tape (P016, Studio UX specification "Frame tape" / "Frame-tape states").
  * A video-editor style filmstrip: one thumbnail tile per equal slice of scene
  * time. Tile states: no tile until its range is resolved (sealed by the
  * runtime, or the whole scene in Run mode); greyed once resolved but ahead of
