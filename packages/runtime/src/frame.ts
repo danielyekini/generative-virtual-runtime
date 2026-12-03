@@ -183,7 +183,7 @@ function placeCoverage(
 
 /** All indexes and derived values belong to this sample, never to a scene revision.
  * Rebuilding once is linear and makes streaming additions/cancel/dispose safe.
- * See docs/design/capacity-transactions.md. */
+ * Decision: https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc */
 function resolveGraph(nodes: readonly NodeDefinition[], scene: SceneIR, camera: Camera2DDefinition) {
   const byId = new Map(nodes.map(node => [node.id, node]));
   const children = new Map<string | null, NodeDefinition[]>();

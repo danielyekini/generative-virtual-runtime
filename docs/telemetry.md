@@ -60,7 +60,7 @@ Source defaults are now 4 MiB, a provisional finite bound accommodating the 1.93
 
 ## Practical capacity and progressive playback
 
-The [capacity decision](design/capacity-transactions.md) explains shallow compiler transactions, call-local validation indexes, sample-local frame graphs and the 2,000-node admission default. `compile.snapshot_ms` now measures container checkpoints rather than deep payload cloning. It still excludes validation.
+The [capacity decision](https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc) explains shallow compiler transactions, call-local validation indexes, sample-local frame graphs and the 2,000-node admission default. `compile.snapshot_ms` now measures container checkpoints rather than deep payload cloning. It still excludes validation.
 
 ```sh
 npx tsx evaluation/bench/progressive/generate.mts

@@ -1,15 +1,15 @@
 {
   "generatorVersion": "0.1.0",
-  "generatedAt": "2026-11-24T23:47:34.072Z",
+  "generatedAt": "2026-12-03T00:40:42.267Z",
   "motionscript": "0.26.0",
   "sceneIr": "0.25.0",
   "wireVersion": "0.2",
   "packageVersion": "0.1.25",
   "releaseId": "ms-0.26.0_sir-0.25.0",
-  "fingerprint": "8037c450ef1216220427630638db0ebb6bc0caee6276afc4ae8b94d29857d4c5",
-  "fingerprint8": "8037c450",
-  "estimatedTokensUtf16Div4": 4447,
-  "byteLengthUtf8": 17799,
+  "fingerprint": "d823dc69e4c8ab6e964c965fbee2874fc60e051ec8be0dfaf5a8705baa3143d1",
+  "fingerprint8": "d823dc69",
+  "estimatedTokensUtf16Div4": 4459,
+  "byteLengthUtf8": 17849,
   "requiredCapabilities": [
     "scene.camera",
     "scene.contain",
@@ -76,7 +76,7 @@
     "docs/languages/scene-ir/versions/0.25.0.md": "d968db910089b184a2be67d154dca6180ff87e7762c2143ef143f2ce453f6d69",
     "packages/schema/capabilities/registry.json": "d524e8540c01a02e13d4d4486a30bda763f66f26c46ad253368e3b1a7743fd26",
     "packages/schema/src/grammar.ts": "281452cafa1da16ee8decbedcf0f1a05753b929b7c7171a8b511ef831a5b7f37",
-    "tools/native-reference/reference.ts": "7cbda97aa541beccdc4e6a6aca03d2b65cb602bbbf294561a2689073f851c164",
+    "tools/native-reference/reference.ts": "e71c79dd25c0e4e00cd268552815ad67f8ff953b732483197f04fc3af2c7417e",
     "packages/compiler/src/incremental.ts": "cafadd47926e62c4335c760359ae062bbe62228c2353ecce10ca0c90b3b7b3f5",
     "packages/runtime/src/streaming.ts": "bc6bd99afde24b8f65c6369d38cc33de1a083093b254f6911c1f96037f96f28d",
     "packages/runtime/src/observation.ts": "e01dc857d7a141d0a88e68e40fca4fa415381de79894aa973c76f608fab58a81",
@@ -88,6 +88,6 @@
     "fixtures/motionscript/streaming/sealed-history-bad.ms": "7e4a4f1b0110f0a8b74a660d32c5d1dbbb3edc73654016a1399174abbf4fbb91",
     "fixtures/motionscript/streaming/early-seal-empty.ms": "125d33eafbbc5393112e37a916a67b50707c5e12eee39fdf1a8a3abbbd616936"
   },
-  "snapshot": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-8037c450.md",
-  "metadata": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-8037c450.json"
+  "snapshot": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-d823dc69.md",
+  "metadata": "docs/reference/motionscript-authoring/snapshots/ms-0.26.0_sir-0.25.0-d823dc69.json"
 }

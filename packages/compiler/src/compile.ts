@@ -832,7 +832,7 @@ function applyUnitInner(session: Session, unit: UnitAst, emitDelta: boolean): bo
 
 /** Lowering appends/replaces list entries; accepted nested values are immutable.
  * Copy list containers only, retaining geometry/keyframes across transactions.
- * See docs/design/capacity-transactions.md before adding in-place mutations. */
+ * In-place mutation of shared values breaks rollback. Decision: https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc */
 function snapshotScene(scene: SceneIR): SceneIR {
   return {
     ...scene,

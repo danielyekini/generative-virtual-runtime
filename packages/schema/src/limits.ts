@@ -32,7 +32,7 @@ export interface ResourceLimits {
 export const DEFAULT_LIMITS: ResourceLimits = {
   maxDurationMs: 60_000,
   // Total-scene admission, not a frame budget. Measured up to 4000 nodes;
-  // retain conservative 2000-node headroom. See docs/design/capacity-transactions.md.
+  // retain conservative 2000-node headroom. Decision: https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc
   maxNodes: 2000,
   maxDepth: 16,
   maxTracks: 1000,
