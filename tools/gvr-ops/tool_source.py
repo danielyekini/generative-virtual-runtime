@@ -5,7 +5,7 @@ queue or an authentication substitute; agents acquire them again at checkpoints.
 """
 import csv
 import json
-import re
+from ops_state import issue_key
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,12 +36,11 @@ def build(config, rows, issues, comments, requests, observed_at):
             fields['Status'] = 'In progress'
         if 'Queue order' in fields:
             fields['Queue order'] = float(fields['Queue order'])
-        key = re.search(r'<!-- gvr-key: ([A-Z0-9]+) -->', issue.get('body') or '')
         items.append({**issue, 'number': number, 'url': url,
                       'state': issue['state'].upper(),
                       'stateReason': (issue.get('state_reason') or '').upper(),
                       'labels': [v['name'] if isinstance(v, dict) else v for v in issue.get('labels') or []],
-                      'fields': fields, 'key': key[1] if key else None,
+                      'fields': fields, 'key': issue_key(issue.get('body')),
                       'isArchived': False})
     snapshot = {'schema_version': 1, 'observed_at': observed_at,
                 'repository': config['repository'], 'repository_id': config['repository_id'],

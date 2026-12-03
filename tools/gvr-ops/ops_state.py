@@ -3,6 +3,12 @@
 import argparse,json,re
 
 TERMINAL={'complete','partial','blocked','failed'}
+def issue_key(body):
+    """Read the issue's stable key from its routing marker."""
+    match = re.search(r'<!-- gvr-key: ([A-Z0-9]+(?:-[A-Z0-9]+)*) -->', body or '')
+    return match[1] if match else None
+
+
 def record(body):
  m=re.search(r'<!-- gvr-ops-record -->\s*```json\s*(.*?)\s*```',body,re.S)
  return json.loads(m[1]) if m else None

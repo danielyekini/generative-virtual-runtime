@@ -1,8 +1,6 @@
 # Autonomous GVR operations
 
-Read the [charter](../project/charter.md), your [engine](../workstreams/engine/direction.md)
-or [product](../workstreams/product/direction.md) direction, and [config](config.json).
-Then invoke one canonical [persona](../../AGENTS.md). Use its explicit SKILL.md path
+Invoke the repository [persona](../../AGENTS.md) and follow its canonical Notion skill and the [Notion operating handbook](https://app.notion.com/p/41f0c600341a81c29928f8467248f25d). Use the [config](config.json) for executable routing. Use its explicit SKILL.md path
 if this runtime does not load repository skills automatically. Personal skill
 installation is neither necessary nor authorised by this repository setup.
 

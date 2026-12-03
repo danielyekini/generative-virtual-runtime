@@ -81,6 +81,44 @@ class ToolSourceTests(unittest.TestCase):
         newer['fields'].pop('Queue order')
         self.assertEqual(select(self.value['items'], 'product')['number'], 42)
 
+    def test_hyphenated_dependency_through_both_readers(self):
+        from gh_context import normalize, select
+        key = 'P-STUDIO-UPLOAD-PERSISTENCE'
+        self.issues[0].update(body=f'<!-- gvr-key: {key} -->', state='closed', state_reason='completed')
+        self.issues[1]['body'] = f'<!-- gvr-key: P035 -->\n<!-- gvr-dependencies: {key} -->'
+        snapshot = build(self.config, self.rows, self.issues, self.comments, [], self.now.isoformat())
+        api_items = []
+        for item in snapshot['items']:
+            fields = [{'field': {'name': k}, 'name': v} for k, v in item['fields'].items()]
+            api_items.append(normalize({'content': {**item, 'labels': {'nodes': []}},
+                                        'fieldValues': {'nodes': fields}}))
+        for items in (api_items, snapshot['items']):
+            self.assertEqual(select(items, 'product')['key'], 'P035')
+            items[0]['stateReason'] = 'NOT_PLANNED'
+            self.assertIsNone(select(items, 'product'))
+
+    def test_recovery_precedes_queue_tie_in_route_and_context(self):
+        ready = self.value['items'][1]
+        self.value['items'].append({**ready, 'key': 'P002', 'number': 80})
+        interrupted = self.value['items'][0]
+        interrupted['fields'].update(Status='In progress', Workstream='Product')
+        with tempfile.TemporaryDirectory() as d:
+            config, snapshot = Path(d) / 'config.json', Path(d) / 'snapshot.json'
+            config.write_text(json.dumps(self.config))
+            def dispatch(mode):
+                snapshot.write_text(json.dumps(self.value))
+                return subprocess.run([sys.executable, str(ROOT / 'tools/gvr-ops/gh_context.py'),
+                                       '--config', str(config), '--tool-snapshot', str(snapshot),
+                                       '--lane', 'product', '--mode', mode], capture_output=True, text=True)
+            self.assertFalse(json.loads(dispatch('route').stdout)['intake_required'])
+            context = json.loads(dispatch('context').stdout)
+            self.assertIsNone(context['selected_issue'])
+            self.assertEqual(context['recoverable_candidates'][0]['issue']['number'], 20)
+            self.assertTrue(context['recoverable_candidates'][0]['latest_handover'])
+            interrupted['fields']['Status'] = 'Done'
+            self.assertTrue(json.loads(dispatch('route').stdout)['queue_order_review_required'])
+            self.assertNotEqual(dispatch('context').returncode, 0)
+
     def test_full_cli_dispatch_and_session_intake_use_same_rules_without_credentials(self):
         request = {'number': 99, 'state': 'open', 'labels': ['audience:orchestrator', 'request-to:engine', 'priority:p0'],
                    'body': '<!-- gvr-request -->\n```json\n{"blocks_active":true}\n```\nRAW_ORCHESTRATOR_MAIL', 'updated_at': '2026-11-02T00:00:00Z'}

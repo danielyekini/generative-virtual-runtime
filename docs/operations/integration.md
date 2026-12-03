@@ -14,16 +14,7 @@ affected evidence for failed/incomplete runs or an invalidated claim. A passing
 old test log is not proof that changed code passes. Don't enlarge tolerances or
 drop visual requirements to pass.
 
-Keep code, small reports, reproducible commands and source identities in Git.
-Use configured CI artifacts/releases/evidence storage for heavy screenshots,
-movies/profiles; retain hashes and durable links. Keep original historical
-evidence/program revisions in place unless a separately verified migration
-preserves identity and links. No enormous snapshots/log copies by habit.
-
-New compact evidence: docs/runs/<lane>/<run-id>/summary.md plus only essential
-small machine-readable results. The GitHub issue owns the latest handover and
-current execution state. Run summaries are immutable records, not active queues.
-Legacy evidence folders remain authoritative for their own measured revisions.
+Keep code, executable fixtures and machine-consumed contracts in Git. Following the [Notion operating handbook](https://app.notion.com/p/41f0c600341a81c29928f8467248f25d), publish new run evidence, commands, measured revision and durable artifact links on the ticket’s exact Notion record. Link it from the marked issue handover. Preserve historical evidence at its measured revision.
 
 If a milestone requires human judgment, provide a working build/demo, steps and
 expected behaviour. Merge preparatory work when appropriate, but leave the
