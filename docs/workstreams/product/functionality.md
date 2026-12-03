@@ -2,7 +2,7 @@
 
 Owner: Product. This is a sourced scenario index, not an independent support claim.
 Review at each corpus setup and after relevant releases; resolve actual scope from
-[current capabilities](../../reference/current-capabilities.md), the
+[current capabilities](../../../packages/schema/capabilities/current-capabilities.md), the
 [registry](../../../packages/schema/capabilities/registry.json), released contracts
 and tests. Regenerate the current-capabilities index with its existing tool rather
 than copying an unchecked capability inventory here.

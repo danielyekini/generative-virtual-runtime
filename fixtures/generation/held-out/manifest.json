@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "split": "held-out",
   "purpose": "Held-out prompts for native MotionScript generation (P007/P008). Not training data.",
-  "pinnedReference": "docs/reference/motionscript-authoring/current.json",
+  "pinnedReference": "reference/motionscript-authoring/current.json",
   "tasks": [
     {
       "id": "drop-seal",

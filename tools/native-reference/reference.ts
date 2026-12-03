@@ -13,8 +13,8 @@ export const GENERATOR_VERSION = "0.1.0";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(HERE, "../..");
-export const SNAPSHOT_DIR = join(REPO_ROOT, "docs/reference/motionscript-authoring/snapshots");
-export const CURRENT_POINTER = join(REPO_ROOT, "docs/reference/motionscript-authoring/current.json");
+export const SNAPSHOT_DIR = join(REPO_ROOT, "reference/motionscript-authoring/snapshots");
+export const CURRENT_POINTER = join(REPO_ROOT, "reference/motionscript-authoring/current.json");
 
 const STREAMING_FIXTURES = [
   "fixtures/motionscript/streaming/progressive-ok.ms",
@@ -332,8 +332,8 @@ export function generateReference(options?: {
   const fingerprint8 = fingerprint.slice(0, 8);
   const releaseId = `ms-${ms}_sir-${sir}`;
   const snapshotBaseName = `${releaseId}-${fingerprint8}`;
-  const snapshotRel = `docs/reference/motionscript-authoring/snapshots/${snapshotBaseName}.md`;
-  const metadataRel = `docs/reference/motionscript-authoring/snapshots/${snapshotBaseName}.json`;
+  const snapshotRel = `reference/motionscript-authoring/snapshots/${snapshotBaseName}.md`;
+  const metadataRel = `reference/motionscript-authoring/snapshots/${snapshotBaseName}.json`;
 
   const { supported, untested, unsupported } = partitionCapabilities(loadRegistry(root));
   const fixtures = lintFixtures(root);
@@ -457,12 +457,12 @@ export type CheckResult =
   | { ok: false; errors: string[] };
 
 export function loadCurrentPointer(root = REPO_ROOT): ReferenceMetadata {
-  return JSON.parse(readFileSync(join(root, "docs/reference/motionscript-authoring/current.json"), "utf8")) as ReferenceMetadata;
+  return JSON.parse(readFileSync(join(root, "reference/motionscript-authoring/current.json"), "utf8")) as ReferenceMetadata;
 }
 
 export function checkReference(root = REPO_ROOT): CheckResult {
   const errors: string[] = [];
-  const pointerPath = join(root, "docs/reference/motionscript-authoring/current.json");
+  const pointerPath = join(root, "reference/motionscript-authoring/current.json");
   let pointer: ReferenceMetadata;
   try {
     pointer = JSON.parse(readFileSync(pointerPath, "utf8")) as ReferenceMetadata;
@@ -547,7 +547,7 @@ export function checkReference(root = REPO_ROOT): CheckResult {
 export function writeReference(generated: GeneratedReference, root = REPO_ROOT): void {
   const snapshotPath = join(root, generated.metadata.snapshot);
   const metadataPath = join(root, generated.metadata.metadata);
-  const pointerPath = join(root, "docs/reference/motionscript-authoring/current.json");
+  const pointerPath = join(root, "reference/motionscript-authoring/current.json");
   mkdirSync(dirname(snapshotPath), { recursive: true });
   writeFileSync(snapshotPath, generated.markdown);
   writeFileSync(metadataPath, `${JSON.stringify(generated.metadata, null, 2)}\n`);
@@ -556,7 +556,7 @@ export function writeReference(generated: GeneratedReference, root = REPO_ROOT):
 
 /** Test helper: list snapshot files under the authoring snapshots directory. */
 export function listSnapshotFiles(root = REPO_ROOT): string[] {
-  const dir = join(root, "docs/reference/motionscript-authoring/snapshots");
+  const dir = join(root, "reference/motionscript-authoring/snapshots");
   try {
     return readdirSync(dir).map((name) => relative(root, join(dir, name)));
   } catch {

@@ -2,10 +2,10 @@
  * Load the P006 authoring reference for Studio Generate (P019).
  * Bundles the current pointer + matching snapshot at build time.
  */
-import current from "../../../../docs/reference/motionscript-authoring/current.json";
+import current from "../../../../reference/motionscript-authoring/current.json";
 
 const snapshots = import.meta.glob<string>(
-  "../../../../docs/reference/motionscript-authoring/snapshots/*.md",
+  "../../../../reference/motionscript-authoring/snapshots/*.md",
   { query: "?raw", import: "default", eager: true },
 );
 

@@ -20,7 +20,7 @@ const generated = generateReference();
 writeReference(generated);
 console.log(`Wrote ${generated.metadata.snapshot}`);
 console.log(`Wrote ${generated.metadata.metadata}`);
-console.log(`Updated docs/reference/motionscript-authoring/current.json`);
+console.log(`Updated reference/motionscript-authoring/current.json`);
 console.log(
   `fingerprint=${generated.metadata.fingerprint8} estimatedTokensUtf16Div4=${generated.metadata.estimatedTokensUtf16Div4}`,
 );

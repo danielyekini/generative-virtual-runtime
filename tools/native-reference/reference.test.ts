@@ -68,7 +68,7 @@ describe("native reference generator", () => {
     const root = scratchRoot();
     const generated = generateReference({ root, generatedAt: "2026-11-02T23:30:00.000Z" });
     writeReference(generated, root);
-    const pointerPath = join(root, "docs/reference/motionscript-authoring/current.json");
+    const pointerPath = join(root, "reference/motionscript-authoring/current.json");
     const pointer = JSON.parse(readFileSync(pointerPath, "utf8")) as typeof generated.metadata;
     expect(pointer.fingerprint).toBe(generated.metadata.fingerprint);
     const check = checkReference(root);
@@ -79,7 +79,7 @@ describe("native reference generator", () => {
     const root = scratchRoot();
     const generated = generateReference({ root, generatedAt: "2026-11-02T23:30:00.000Z" });
     writeReference(generated, root);
-    const pointerPath = join(root, "docs/reference/motionscript-authoring/current.json");
+    const pointerPath = join(root, "reference/motionscript-authoring/current.json");
     const pointer = JSON.parse(readFileSync(pointerPath, "utf8")) as Record<string, unknown>;
     pointer.fingerprint = "deadbeef".repeat(8);
     writeFileSync(pointerPath, `${JSON.stringify(pointer, null, 2)}\n`);
@@ -93,8 +93,8 @@ describe("native reference generator", () => {
   it("can stage an isolated tree copy for pointer absence", () => {
     const dir = mkdtempSync(join(tmpdir(), "gvr-ref-"));
     scratchDirs.push(dir);
-    mkdirSync(join(dir, "docs/reference/motionscript-authoring"), { recursive: true });
-    writeFileSync(join(dir, "docs/reference/motionscript-authoring/current.json"), "{");
+    mkdirSync(join(dir, "reference/motionscript-authoring"), { recursive: true });
+    writeFileSync(join(dir, "reference/motionscript-authoring/current.json"), "{");
     // Direct check API uses REPO_ROOT; this test only asserts JSON parse failure path via broken local file shape.
     expect(() => JSON.parse("{")).toThrow();
   });

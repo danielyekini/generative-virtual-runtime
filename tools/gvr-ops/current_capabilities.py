@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / 'docs/reference/current-capabilities.md'
+OUTPUT = ROOT / 'packages/schema/capabilities/current-capabilities.md'
 
 
 def render(root=ROOT):
@@ -35,22 +35,22 @@ def render(root=ROOT):
         evidence = [test for test in capability.get('conformanceTests', [])
                     if not test.startswith(('packages/format-', 'packages/round-trip/',
                                             'fixtures/import/'))]
-        link = f"[registry](../../{registry_path})"
+        link = f"[registry](../../../{registry_path})"
         if evidence:
             file = evidence[0].split('#')[0]
-            link += f'; [test](../../{file})'
+            link += f'; [test](../../../{file})'
         rows.append('| ' + ' | '.join([capability['id'],
                     *[support.get(target, 'not claimed') for target in native_targets],
                     summary + ' ' + link]) + ' |')
     rows += ['', 'Statuses are scoped claims, not an end-to-end visual certification. `untested`',
              'does not mean supported.',
-             'Pending entries do not authorise invented syntax. Persistent semantic editing,',
-             'general behaviours, input interaction, audible media, physics, 3D and real model',
-             'generation are future work, not established by the native animation pipeline.', '',
-             'See [grammar](../../packages/schema/src/grammar.ts),',
+             'Pending entries do not authorise invented syntax: a capability is supported only',
+             'where a row above claims it, within that row\'s scope.', '',
+             'See [grammar](../src/grammar.ts),',
              '[compatibility](https://app.notion.com/p/42b0c600341a813ca63bd949d025a187),',
-             '[evidence index](evidence-index.md) and [capacity decision](https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc).',
-             'P006/E006 own the later tested versioned model-facing syntax reference.', '',
+             '[evidence archive](https://app.notion.com/p/41f0c600341a8103a6dfdae8044930ba) and [capacity decision](https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc).',
+             'The model-facing syntax reference is generated under',
+             '[`reference/motionscript-authoring`](../../../reference/motionscript-authoring/README.md).', '',
              '## Input identity', '']
     for path in (release_path, registry_path):
         rows.append(f"- `{path}` SHA-256 `{hashlib.sha256((root/path).read_bytes()).hexdigest()}`")
