@@ -54,9 +54,12 @@ def normalize(item):
 class QueueOrderConflict(ValueError):
  pass
 
-def select(items,lane):
+def validate_keys(items):
  keys=[i['key'] for i in items if i and i.get('key')]
  if len(keys)!=len(set(keys)):raise ValueError('Duplicate stable issue keys; reconcile through owning orchestrator.')
+
+def select(items,lane):
+ validate_keys(items)
  bykey={i['key']:i for i in items if i and i['key']};eligible=[]
  for i in items:
   if not i:continue
@@ -150,6 +153,8 @@ def main():
  number=c['clocks'][a.lane]['issue_number']
  state=clock(read_comments(number),a.lane,c['clocks'][a.lane]['review_every'])
  recovery = [] if mail or state['review_due'] else recoverable_items(items, a.lane, read_comments, a.agent_id)
+ if recovery:
+  validate_keys(items)
  queue_conflict=None
  selected=None
  if a.lane=='product' and not recovery:

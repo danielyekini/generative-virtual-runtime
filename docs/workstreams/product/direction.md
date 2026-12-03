@@ -1,5 +1,8 @@
 # Product direction
 
+Historical migration snapshot. For current direction use the [Product research tree](https://app.notion.com/p/4230c600341a815db1b1c142fb22b29f) and the selected issue’s linked Notion record. [Project 3](https://github.com/users/danielyekini/projects/3) owns dispatch and current priority.
+
+
 Read charter, this direction, selected live issue/latest relevant handover and
 applicable technical contracts. Do not read every engine run or engine inbox.
 
