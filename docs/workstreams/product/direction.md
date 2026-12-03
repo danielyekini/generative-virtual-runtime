@@ -30,15 +30,15 @@ applicable technical contracts. Do not read every engine run or engine inbox.
 5. **Isolated git worktrees.** Every mutating product run uses its own worktree
    / issue branch before edits — never a shared checkout with another agent
    ([decision](https://app.notion.com/p/4220c600341a8154a2fbfb510c301c9b),
-   [git.md](../../operations/git.md)). After the PR merges, **same-session
+   [Git lifecycle](https://app.notion.com/p/42b0c600341a81728fecc6104b847434)). After the PR merges, **same-session
    cleanup** of that remote/local branch **and** the worktree is mandatory —
    undeleted trees fill the disk and block later runs.
 
 **Orchestrator may revise any of the above** (and related operating principles)
 when evidence warrants — including designing a user-focused test instead of
 keeping a harmful gate. Record supersession. Vision / paid-service / platform
-boundaries unchanged ([authority](../../operations/authority.md),
-[orchestrator](../../operations/orchestrator.md)).
+boundaries unchanged ([authority](https://app.notion.com/p/42b0c600341a817b8c01faf7b1a33f7b),
+[orchestrator](https://app.notion.com/p/42b0c600341a814fbd01d702a3907177)).
 
 ## Studio UX authority (user steering, 2–3 November 2026)
 

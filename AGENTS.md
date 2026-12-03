@@ -45,7 +45,7 @@ worker context. No background LLM wake is configured.
 
 ## Mandatory verification and Git lifecycle
 
-Follow [git.md](docs/operations/git.md). Use an **isolated git worktree** plus
+Follow [Git lifecycle and verification](https://app.notion.com/p/42b0c600341a81728fecc6104b847434). Use an **isolated git worktree** plus
 issue branch from current main — never edit a checkout another agent may also
 be using ([decision](https://app.notion.com/p/4220c600341a8154a2fbfb510c301c9b)). Run
 `npm run verify` (full tests, all existing typechecks, Studio build, operations

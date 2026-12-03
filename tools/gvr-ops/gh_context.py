@@ -127,7 +127,7 @@ def recoverable_items(items, lane, read_comments, agent_id):
  return recovery
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--config',default='docs/operations/config.json');ap.add_argument('--lane',choices=['engine','product'],required=True);ap.add_argument('--mode',choices=['route','context','inbox','intake-receipt'],default='route');ap.add_argument('--persona');ap.add_argument('--agent-id',default=os.getenv('GVR_AGENT_ID'));ap.add_argument('--session-id',default=os.getenv('GVR_RUN_ID'));ap.add_argument('--receipt');ap.add_argument('--tool-snapshot');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--config',default='tools/gvr-ops/config.json');ap.add_argument('--lane',choices=['engine','product'],required=True);ap.add_argument('--mode',choices=['route','context','inbox','intake-receipt'],default='route');ap.add_argument('--persona');ap.add_argument('--agent-id',default=os.getenv('GVR_AGENT_ID'));ap.add_argument('--session-id',default=os.getenv('GVR_RUN_ID'));ap.add_argument('--receipt');ap.add_argument('--tool-snapshot');a=ap.parse_args()
  c=json.loads(Path(a.config).read_text())
  if not c.get('installed') or not c['project'].get('id'):raise SystemExit('Installation incomplete: verify live Project and routing config.')
  if a.tool_snapshot:

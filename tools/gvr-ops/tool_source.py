@@ -95,7 +95,7 @@ def comments(value, number):
 if __name__ == '__main__':
     import argparse
     p = argparse.ArgumentParser()
-    p.add_argument('--config', default='docs/operations/config.json')
+    p.add_argument('--config', default='tools/gvr-ops/config.json')
     p.add_argument('--board', required=True)
     p.add_argument('--readbacks', required=True)
     p.add_argument('--extra-memberships')

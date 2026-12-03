@@ -34,7 +34,7 @@ BOARD = re.compile(r"Board status:\s*\**\s*(" + "|".join(re.escape(s) for s in S
 
 
 def load_config():
-    return json.loads((ROOT / "docs/operations/config.json").read_text())
+    return json.loads((ROOT / "tools/gvr-ops/config.json").read_text())
 
 
 def latest_claim(comments):

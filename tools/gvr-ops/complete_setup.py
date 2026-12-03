@@ -14,7 +14,7 @@ from pathlib import Path
 from ops_state import issue_key
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / 'docs/operations/config.json'
+CONFIG = ROOT / 'tools/gvr-ops/config.json'
 SELECTS = {
     'Status': ['Candidate', 'Ready', 'In progress', 'Blocked', 'Human verification', 'Done', 'Deferred'],
     'Workstream': ['Engine', 'Product', 'Joint'],

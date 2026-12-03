@@ -3,7 +3,7 @@
 Durable goal/dependency summary. GitHub Project is authoritative for active
 issue scope, status, ownership, priority and milestone assignment. Dates below
 are not delivery promises. Resolve actual project and milestone URLs from
-docs/operations/config.json; never maintain a parallel local issue status table.
+tools/gvr-ops/config.json; never maintain a parallel local issue status table.
 
 ## Achieved baseline (evidence scoped)
 

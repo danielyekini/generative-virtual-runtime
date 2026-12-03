@@ -470,12 +470,6 @@
       "review_every": 5
     }
   },
-  "paths": {
-    "charter": "docs/project/charter.md",
-    "roadmap": "docs/project/roadmap.md",
-    "engine_direction": "docs/workstreams/engine/direction.md",
-    "product_direction": "docs/workstreams/product/direction.md"
-  },
   "authority_note": "No active issue state is stored here. Installer replaces null routing IDs only with verified GitHub values.",
   "setup_blockers": [],
   "repository_id": 1409281098,
@@ -510,12 +504,6 @@
       "connected_tools",
       "github_cli_with_authentication"
     ],
-    "work_runtime": "connected_tools",
-    "instructions": "docs/operations/tool-dispatch.md"
-  },
-  "runtime_limitations": [
-    "Direct CLI device authorisation is blocked by this environment; the verified connected-tools path is available.",
-    "Repository persona auto-discovery is unavailable in this Work runtime; read the canonical SKILL.md path explicitly.",
-    "No background agent wake runner is configured."
-  ]
+    "instructions": "tools/gvr-ops/tool-dispatch.md"
+  }
 }

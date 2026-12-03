@@ -2,9 +2,9 @@
 
 GVR is a virtual runtime environment for live, runtime generated software. Author in **MotionScript**, validate and sample **Scene IR**, then draw with a canvas renderer. Studio is the human and agent workbench. Interactive audiovisual teaching is the adopted direction, not current support.
 
-Start with the [charter](docs/project/charter.md), [roadmap](docs/project/roadmap.md), [authority map](docs/operations/authority.md), and [autonomous personas](docs/operations/README.md). GitHub issues/Project own active work; [config](docs/operations/config.json) records verified routing IDs. [Current capabilities](docs/reference/current-capabilities.md) distinguishes implementation from plans.
+Start with the [charter](docs/project/charter.md), [roadmap](docs/project/roadmap.md), [operating handbook](https://app.notion.com/p/41f0c600341a81c29928f8467248f25d) (authority, personas and procedures), and [operations tools](tools/gvr-ops/README.md). GitHub issues/Project own active work; [config](tools/gvr-ops/config.json) records verified routing IDs. [Current capabilities](docs/reference/current-capabilities.md) distinguishes implementation from plans.
 
-Run `$gvr-engine-run` or `$gvr-product-run` to discover and resume the next task. Each has its own orchestrator and five-run clock. All PRs require `npm run verify`, permitted self-merge and cleanup of the owning merged branch. See [Git standards](docs/operations/git.md).
+Run `$gvr-engine-run` or `$gvr-product-run` to discover and resume the next task. Each has its own orchestrator and five-run clock. All PRs require `npm run verify`, permitted self-merge and cleanup of the owning merged branch. See [Git lifecycle and verification](https://app.notion.com/p/42b0c600341a81728fecc6104b847434).
 
 Current languages are **MotionScript 0.7.0** and **Scene IR 0.7.0** (wire `"0.2"`). A 0.2 consumer migrates wire `"0.1"` without changing 0.1 samples. Package versions are separate from language versions; see [`packages/schema/capabilities/releases.json`](packages/schema/capabilities/releases.json).
 

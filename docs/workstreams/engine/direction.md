@@ -72,7 +72,7 @@ Studio credentials remain Product (#120 / P009).
 
 Every mutating engine run uses its **own git worktree** bound to the issue
 branch before any edits. Do not share a working tree with a concurrent product
-or ops agent. Authority: [git.md](../../operations/git.md),
+or ops agent. Authority: [Git lifecycle](https://app.notion.com/p/42b0c600341a81728fecc6104b847434),
 [decision](https://app.notion.com/p/4220c600341a8154a2fbfb510c301c9b).
 
 ## Language change gate (user steering, 3 November 2026)
@@ -95,7 +95,7 @@ designs with evidence. Core syntax is never invented only in generation prompts.
 **The engine orchestrator may revise or suspend any of these gates** (or design
 a user-focused test) when evidence suggests they harm variability, streaming, or
 delivery — record the change; do not treat them as frozen
-([orchestrator process authority](../../operations/orchestrator.md)).
+([orchestrator process authority](https://app.notion.com/p/42b0c600341a814fbd01d702a3907177)).
 
 ## Generation / corpus ambition bar (Product #140, 3 November 2026)
 

@@ -85,5 +85,5 @@ may relax or reshape the criterion, or design a **user-focused test** for human
 judgment). Record the change, what it supersedes, and the trigger. They still
 must not silently redefine the product vision, bypass platform protections,
 or rewrite the other lane's direction without agreement — see
-[authority](../operations/authority.md) and
-[orchestrator](../operations/orchestrator.md).
+[authority](https://app.notion.com/p/42b0c600341a817b8c01faf7b1a33f7b) and
+[orchestrator duties](https://app.notion.com/p/42b0c600341a814fbd01d702a3907177).

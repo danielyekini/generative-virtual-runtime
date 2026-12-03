@@ -109,7 +109,7 @@ class InstallationAcceptance(unittest.TestCase):
         self.assertIn('stop before claiming or changing', bootstrap)
 
     def test_real_config_has_unique_issue_and_independent_clock_identities(self):
-        config = json.loads((ROOT / 'docs/operations/config.json').read_text())
+        config = json.loads((ROOT / 'tools/gvr-ops/config.json').read_text())
         numbers = [v['number'] for v in config['issues'].values()]
         self.assertEqual(len(numbers), len(set(numbers)))
         self.assertNotEqual(config['clocks']['engine']['issue_number'], config['clocks']['product']['issue_number'])

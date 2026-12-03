@@ -253,7 +253,7 @@ Library collections/tags must make those programs discoverable (for example an
 they do not skip the surface. Also in the [charter](../../project/charter.md)
 and [product direction](direction.md). The **product orchestrator** may revise
 this rule (or substitute a user-focused test) if it becomes harmful; record the
-change ([orchestrator process authority](../../operations/orchestrator.md)).
+change ([orchestrator process authority](https://app.notion.com/p/42b0c600341a814fbd01d702a3907177)).
 
 ## Library: Interactive collection (delivered P010, 3 November 2026)
 
