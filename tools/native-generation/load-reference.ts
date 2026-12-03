@@ -16,9 +16,14 @@ export function loadAuthoringReference(root = REPO_ROOT): LoadedReference {
 /**
  * Optional extra authoring rule for token-budget experiments. Qwen tokenizes each
  * digit separately, so long decimals are the largest share of output tokens.
+ *
+ * Scoped on purpose. Rounding every decimal broke 22 of 64 compiling repository
+ * programs (keyframe offsets collided: INVALID_KEYFRAMES), and rounding small
+ * values broke a tolerance (epsilon 0.001 -> 0). Rounding only spatial values of
+ * 10 or more saved 19.9% of Qwen tokens across the corpus and broke none.
  */
 export const COMPACT_NUMBERS_RULE =
-  "Use whole numbers for positions, sizes, radii and path coordinates. Use at most one decimal place, and only for values below 10 (opacity, scale, seconds).";
+  "Write positions, sizes, radii and path coordinates of 10 or more as whole numbers (640, not 640.25). Keep times, keyframe percentages and values below 10 exactly as precise as they need to be.";
 
 /** The system prompt the generation CLI sends: role, the reference, and output rules. */
 export function buildGenerationSystem(referenceMarkdown: string, extraRules: string[] = []): string {
