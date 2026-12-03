@@ -35,7 +35,7 @@ async function main(): Promise<void> {
   const provider = argValue("--provider") ?? process.env.GVR_LLM_PROVIDER ?? "ollama";
   const taskId = argValue("--task") ?? "drop-seal";
   const approachArg = (argValue("--approach") ?? "direct") as GenerationApproach | "compare";
-  const outDir = resolve(argValue("--out") ?? join(REPO_ROOT, "docs/runs/product/generation-latest"));
+  const outDir = resolve(argValue("--out") ?? join(REPO_ROOT, "work/generation-latest"));
   const cancelAfterMs = argValue("--cancel-after-ms")
     ? Number(argValue("--cancel-after-ms"))
     : undefined;
@@ -165,7 +165,7 @@ async function buildGenerator(
         notes: [`Pinned model ${PINNED_OLLAMA_MODEL} not available via Ollama`],
       };
       writeResult(
-        resolve(argValue("--out") ?? join(REPO_ROOT, "docs/runs/product/generation-latest")),
+        resolve(argValue("--out") ?? join(REPO_ROOT, "work/generation-latest")),
         task.id,
         "",
         blockedMetrics,
