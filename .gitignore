@@ -14,7 +14,6 @@ coverage/
 evaluation.zip
 
 # Harness scratch (not a historical evaluation record)
-evaluation/evidence/
 
 # Videos stay outside Git. PNG evidence under docs/evaluations/*/evidence/ is committed.
 docs/evaluations/**/*.mp4

@@ -124,7 +124,7 @@ Fixtures: `fixtures/ir`, `fixtures/meanings`, `fixtures/motionscript`. [Canonica
 
 ## Measurement and resource policy
 
-Run `npm run benchmark -- --out work/benchmark` for browser compile/frame/queue/resource measurements on three pinned stories. Use `npm run benchmark -- --out work/captures --correctness` for before/after renderer evidence. Enable Studio diagnostics with `?telemetry=1#studio`, then call `window.__gvrTelemetry()` for JSON-compatible results. See [metric definitions and limitations](evaluation/bench/README.md).
+Run `npm run benchmark -- --out work/benchmark` for browser compile/frame/queue/resource measurements on three pinned stories. Use `npm run benchmark -- --out work/captures --correctness` for before/after renderer evidence. Enable Studio diagnostics with `?telemetry=1#studio`, then call `window.__gvrTelemetry()` for JSON-compatible results. See [metric definitions and limitations](tools/benchmark/README.md).
 
 Resource settings are provisional. The current decoded source ceiling is 4 MiB, enforced for full and incremental compilation. This accommodates the 1.93 MB Crane workload while retaining bounded rejection. Duration remains 60 seconds; scene/geometry/expression limits remain in [`limits.ts`](packages/schema/src/limits.ts). Larger acceptance does not establish smooth playback or promote historical quarantined fixtures.
 

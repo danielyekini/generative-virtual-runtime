@@ -3,7 +3,7 @@
  * Run: npx tsx fixtures/motionscript/stories/build-the-city-comes-around.ts
  * Set GVR_PREVIEW_DIR to also render PNG stills through the real CanvasRenderer
  * in headless Chromium (needs Playwright; the binary comes from GVR_CHROME,
- * CHROME_PATH or evaluation/harness/chrome.ts, else Playwright's own Chromium).
+ * CHROME_PATH or tools/browser/chrome.ts, else Playwright's own Chromium).
  *
  * Thirty seconds, one seamless loop. An isometric district repeats every
  * L = 880 world units along the street. The camera starts on the corner café of
@@ -2106,7 +2106,7 @@ async function preview(source: string, dir: string, times: number[]): Promise<vo
   });
   // GVR_CHROME / CHROME_PATH or a well-known install, as the evaluation harness resolves it; else Playwright's own Chromium.
   let executablePath: string | undefined;
-  const chrome = (await import("../../../evaluation/harness/chrome")) as { resolveChromeBinary?: () => string; default?: { resolveChromeBinary: () => string } };
+  const chrome = (await import("../../../tools/browser/chrome")) as { resolveChromeBinary?: () => string; default?: { resolveChromeBinary: () => string } };
   const resolveChrome = chrome.resolveChromeBinary ?? chrome.default?.resolveChromeBinary;
   try {
     executablePath = resolveChrome?.();

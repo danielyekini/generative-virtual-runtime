@@ -7,8 +7,8 @@ import { lottieAdapter } from '@gvr/format-lottie';
 import { emitMotionScript } from '@gvr/motionscript-emitter';
 import lottie from 'lottie-web';
 import { Telemetry } from '@gvr/schema';
-import { checkVisualFrame } from '../harness/visual-gate';
-import gates from '../gate-settings.json';
+import { checkVisualFrame } from './visual-gate';
+import gates from './gate-settings.json';
 import type { ResolvedFrame } from '@gvr/schema';
 
 function draw(frame:ResolvedFrame) {

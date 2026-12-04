@@ -11,8 +11,8 @@ import { createServer } from "vite";
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Cdp } from "../../../evaluation/harness/cdp";
-import { resolveChromeBinary } from "../../../evaluation/harness/chrome";
+import { Cdp } from "../../../tools/browser/cdp";
+import { resolveChromeBinary } from "../../../tools/browser/chrome";
 
 const root = resolve(import.meta.dirname, "../../..");
 const out = resolve(root, "work/studio-smoke");

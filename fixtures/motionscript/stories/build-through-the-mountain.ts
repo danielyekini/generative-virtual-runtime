@@ -10,8 +10,8 @@ import { performance } from "node:perf_hooks";
 import { compileMotionScript } from "@gvr/compiler";
 import { AnimationRuntime } from "@gvr/runtime";
 import { DEFAULT_LIMITS, transformPoint, validateSceneIR, type ResolvedDrawItem, type SceneIR } from "@gvr/schema";
-import { Cdp } from "../../../evaluation/harness/cdp";
-import { resolveChromeBinary, chromeVersion } from "../../../evaluation/harness/chrome";
+import { Cdp } from "../../../tools/browser/cdp";
+import { resolveChromeBinary, chromeVersion } from "../../../tools/browser/chrome";
 
 const START = performance.now();
 const HERE = dirname(fileURLToPath(import.meta.url));

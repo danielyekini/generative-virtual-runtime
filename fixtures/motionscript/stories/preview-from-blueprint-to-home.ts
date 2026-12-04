@@ -4,8 +4,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createServer } from 'vite';
 import type { SceneIR } from '@gvr/schema';
-import { Cdp } from '../../../evaluation/harness/cdp';
-import { chromeVersion, resolveChromeBinary } from '../../../evaluation/harness/chrome';
+import { Cdp } from '../../../tools/browser/cdp';
+import { chromeVersion, resolveChromeBinary } from '../../../tools/browser/chrome';
 
 export async function renderHomePreviews(scene: SceneIR, times: number[], dir: string) {
   const root=process.cwd(), entry=resolve(root,'work/home-canvas');

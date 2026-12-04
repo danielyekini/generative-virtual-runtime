@@ -9,8 +9,8 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
-import { Cdp } from "../../../evaluation/harness/cdp";
-import { resolveChromeBinary } from "../../../evaluation/harness/chrome";
+import { Cdp } from "../../../tools/browser/cdp";
+import { resolveChromeBinary } from "../../../tools/browser/chrome";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");

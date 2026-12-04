@@ -67,7 +67,7 @@ function walkTests(dir: string, out: string[]): void {
 function testIds(): Set<string> {
   const files: string[] = [];
   walkTests(join(root, "packages"), files);
-  walkTests(join(root, "evaluation/harness"), files);
+  walkTests(join(root, "tools/browser"), files);
   const ids = new Set<string>();
   for (const file of files) {
     const text = readFileSync(file, "utf8");

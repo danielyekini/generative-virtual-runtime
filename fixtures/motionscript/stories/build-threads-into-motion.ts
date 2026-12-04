@@ -11,7 +11,7 @@ import { compileMotionScript } from '@gvr/compiler';
 import { AnimationRuntime } from '@gvr/runtime';
 import { DEFAULT_LIMITS, trimCommands, type PathCommand, validateSceneIR, transformPoint, type ResolvedDrawItem } from '@gvr/schema';
 import { build } from 'esbuild';
-import { resolveChromeBinary, chromeVersion } from '../../../evaluation/harness/chrome';
+import { resolveChromeBinary, chromeVersion } from '../../../tools/browser/chrome';
 
 const started = performance.now();
 const here = dirname(fileURLToPath(import.meta.url));

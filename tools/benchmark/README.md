@@ -63,11 +63,11 @@ Source defaults are now 4 MiB, a provisional finite bound accommodating the 1.93
 The [capacity decision](https://app.notion.com/p/42b0c600341a81618b1dd681bc3ec6fc) explains shallow compiler transactions, call-local validation indexes, sample-local frame graphs and the 2,000-node admission default. `compile.snapshot_ms` now measures container checkpoints rather than deep payload cloning. It still excludes validation.
 
 ```sh
-npx tsx evaluation/bench/progressive/generate.mts
+npx tsx tools/benchmark/progressive/generate.mts
 npm run benchmark -- --out work/progressive --progressive
 npm run benchmark -- --out work/scaling --scaling
 ```
 
 The progressive suite uses *A Circle in Motion*, 4 / 12 KiB/s simulated UTF-8 arrival and fixed/ragged byte fragmentation; it also runs forced starvation, truncation, rejection and cancellation. Its Worker arrival schedule is independent of RAF and bounded separately from compiler/runtime queues. Observed arrival, delivery lag, compile work, synchronous presentation, first visual/motion, seals and stall durations are reported separately. No model-generation claim follows from these rates. The original film is preserved; state/render comparisons include original key boundaries and intermediate samples.
 
-For a visible local demo, run `npm run benchmark -- --out work/demo --progressive` for evidence, or start `npx vite --host 127.0.0.1 --port 5201` from the repository root and open `http://127.0.0.1:5201/evaluation/bench/progressive.html`. The root dev server resolves workspace packages directly. Controls select arrival rate, fragmentation and failure scenario; Cancel releases the active stream.
+For a visible local demo, run `npm run benchmark -- --out work/demo --progressive` for evidence, or start `npx vite --host 127.0.0.1 --port 5201` from the repository root and open `http://127.0.0.1:5201/tools/benchmark/progressive.html`. The root dev server resolves workspace packages directly. Controls select arrival rate, fragmentation and failure scenario; Cancel releases the active stream.

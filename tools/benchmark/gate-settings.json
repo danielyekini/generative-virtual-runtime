@@ -77,7 +77,7 @@
     "devicePixelRatio": 1,
     "lottieBackground": "#101014",
     "svgBackground": "#000000",
-    "browser": "Resolve via evaluation/harness/chrome.ts (GVR_CHROME / CHROME_PATH, then platform defaults). Record the resolved binary and --version in environment.json."
+    "browser": "Resolve via tools/browser/chrome.ts (GVR_CHROME / CHROME_PATH, then platform defaults). Record the resolved binary and --version in environment.json."
   },
   "corpus": {
     "root": "fixtures/corpus",

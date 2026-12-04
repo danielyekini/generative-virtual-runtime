@@ -3,8 +3,8 @@ import { spawn } from "node:child_process";
 import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { build } from "esbuild";
-import { Cdp } from "../../../evaluation/harness/cdp";
-import { resolveChromeBinary, chromeVersion } from "../../../evaluation/harness/chrome";
+import { Cdp } from "../../../tools/browser/cdp";
+import { resolveChromeBinary, chromeVersion } from "../../../tools/browser/chrome";
 import type { SceneIR } from "@gvr/schema";
 export const STILL_TIMES = [0,1.5,2,3.5,5,6,7,7.5,8,9,10,10.5,11,12,13.5,15,16,17,17.5,18,19,20,21.5,23,24,25,26,27,28,29,30,31,32,32.5,33,35];
 export async function capture(scene: SceneIR,dir: string): Promise<void> {

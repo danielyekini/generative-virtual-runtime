@@ -1,5 +1,4 @@
 # Keep scratch and dependency trees out of Cursor indexing.
-evaluation/evidence/
 docs/evaluations/**/evidence/sources/
 **/node_modules/
 **/dist/

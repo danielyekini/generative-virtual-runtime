@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkVisualFrame, checkVisualWindow, type Raster } from "./visual-gate";
 
-const settings = JSON.parse(readFileSync(new URL("../gate-settings.json", import.meta.url), "utf8"));
+const settings = JSON.parse(readFileSync(new URL("./gate-settings.json", import.meta.url), "utf8"));
 const rules = settings.visualCertification;
 function background(width = 512, height = 512): Raster {
   const data = new Uint8Array(width*height*4);
