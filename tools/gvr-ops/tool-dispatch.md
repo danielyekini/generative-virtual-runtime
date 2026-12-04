@@ -6,6 +6,28 @@ available. Both paths use the same route, intake receipt, selection and recovery
 logic in `gh_context.py`. Never export browser credentials or call hidden browser
 APIs. This is logical context separation, not a security boundary.
 
+## Check what this session can do
+
+Test issue access with a read of the configured repository and check its stable
+numeric ID. Test Projects separately with `gh project view 3 --owner danielyekini`
+and `gh project item-list 3 --owner danielyekini --format json`. In sessions that
+allow GraphQL, Project 3's `viewerCanUpdate` is a read-only permission signal.
+Read back the actual item fields after an authorised write. An issue write or a
+successful Project read alone does not establish Project write access.
+
+When Projects GraphQL fails, use the authorised Project browser for reading
+and, if permitted, for editing. Follow the snapshot steps below for routing.
+For issue writes use the authorised CLI or connected issue tools. The
+[sync workflow](README.md#board-sync) can mirror Status, Workstream, Kind and
+Priority from issue state. It cannot set Queue order. Set Queue order with an
+authorised Project editor, for example `gh project item-edit` or the Project UI,
+and read it back. If every Project read path fails, stop before a board-dependent
+claim or selection. If ordering needs a write the session cannot make, surface
+the exact item and field for the owning orchestrator to reconcile.
+
+Test Git and PR access separately from issue and Project access. For the
+restricted-proxy cleanup path, follow [Git lifecycle and verification](https://app.notion.com/p/42b0c600341a81728fecc6104b847434).
+
 ## Acquire current observations
 
 Generate a session UUID as usual. Read the configured repository and Project;
