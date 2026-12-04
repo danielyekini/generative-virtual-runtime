@@ -97,13 +97,13 @@ class InstallationAcceptance(unittest.TestCase):
         for path in paths:
             text = path.read_text()
             self.assertRegex(text, r'^---\nname: ' + re.escape(path.parent.name) + r'\n')
-            if path.parent.name == 'gvr-simulate':
-                self.assertIn('../../../tools/gvr-simulate/README.md', text)
-                self.assertIn('session.py start', text)
-                continue
             self.assertRegex(text, r'https://app\.notion\.com/p/[0-9a-f]{32}\)')
-            if path.parent.name == 'gvr-idea-proposal':
-                self.assertIn('https://app.notion.com/p/4230c600341a810d84b5de0192b99604', text)
+            if path.parent.name in {'gvr-idea-proposal', 'gvr-simulate'}:
+                page_id = {
+                    'gvr-idea-proposal': '4230c600341a810d84b5de0192b99604',
+                    'gvr-simulate': '42c0c600341a81a69d97e4ab017fcd7d',
+                }[path.parent.name]
+                self.assertIn(f'https://app.notion.com/p/{page_id}', text)
                 self.assertNotIn('Expected Git blob:', text)
             else:
                 self.assertRegex(text, r'Expected Git blob: `[0-9a-f]{40}`')

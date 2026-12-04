@@ -7,9 +7,7 @@ import shutil
 from uuid import uuid4
 
 from bank import ROOT, ingest, sha256
-from pack.tools.package_session import package
-
-PACK = Path(__file__).resolve().parent / "pack"
+from package_session import package
 
 
 def timestamp():
@@ -20,13 +18,23 @@ def save(path, session):
     path.write_text(json.dumps(session, indent=2) + "\n", encoding="utf-8")
 
 
-def start(directory, title, video):
+def start(directory, title, video, director_prompt, implementer_prompt):
     if not 1 <= len(title.strip()) <= 200:
         raise ValueError("Title must contain 1 to 200 characters")
-    session = json.loads((PACK / "templates/session.json").read_text())
-    session.update(id=uuid4().hex, title=title.strip(), createdAt=timestamp())
+    prompt_files = {
+        "director": "system-prompts/director-SKILL.md",
+        "implementer": "system-prompts/implementer-system-prompt.md",
+    }
+    sources = {"director": director_prompt.read_bytes(), "implementer": implementer_prompt.read_bytes()}
+    session = {
+        "id": uuid4().hex, "title": title.strip(), "createdAt": timestamp(),
+        "closed": False, "closedAt": None, "model": "unknown",
+        "promptFiles": prompt_files, "turns": [],
+    }
     directory.mkdir(parents=True)
-    shutil.copytree(PACK / "system-prompts", directory / "system-prompts")
+    (directory / "system-prompts").mkdir()
+    for role, path in prompt_files.items():
+        (directory / path).write_bytes(sources[role])
     session["promptSha256"] = {
         role: sha256(directory / path) for role, path in session["promptFiles"].items()
     }
@@ -66,12 +74,14 @@ if __name__ == "__main__":
     init.add_argument("directory", type=Path)
     init.add_argument("--title", default="GVR simulation")
     init.add_argument("--video", type=Path)
+    init.add_argument("--director-prompt", type=Path, required=True)
+    init.add_argument("--implementer-prompt", type=Path, required=True)
     close = commands.add_parser("finish")
     close.add_argument("directory", type=Path)
     close.add_argument("archive", type=Path)
     close.add_argument("--bank", type=Path, default=ROOT / "work/simulation-bank")
     args = parser.parse_args()
     if args.command == "start":
-        start(args.directory, args.title, args.video)
+        start(args.directory, args.title, args.video, args.director_prompt, args.implementer_prompt)
     else:
         print(finish(args.directory, args.archive, args.bank))
