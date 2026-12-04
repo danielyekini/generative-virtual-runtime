@@ -6,7 +6,7 @@ Start with the [charter](https://app.notion.com/p/42b0c600341a81cd8b75f73309efcb
 
 Run `$gvr-engine-run` or `$gvr-product-run` to discover and resume the next task. Each has its own orchestrator and five-run clock. All PRs require `npm run verify`, permitted self-merge and cleanup of the owning merged branch. See [Git lifecycle and verification](https://app.notion.com/p/42b0c600341a81728fecc6104b847434).
 
-Current languages are **MotionScript 0.7.0** and **Scene IR 0.7.0** (wire `"0.2"`). A 0.2 consumer migrates wire `"0.1"` without changing 0.1 samples. Package versions are separate from language versions; see [`packages/schema/capabilities/releases.json`](packages/schema/capabilities/releases.json).
+See the release manifest below for the current MotionScript and Scene IR releases (wire `"0.2"`). A 0.2 consumer migrates wire `"0.1"` without changing 0.1 samples. Package versions are separate from language versions; see [`packages/schema/capabilities/releases.json`](packages/schema/capabilities/releases.json).
 
 **Support authority** is [`packages/schema/capabilities/registry.json`](packages/schema/capabilities/registry.json). Design notes such as [`packages/schema/CONTRACT.md`](packages/schema/CONTRACT.md) do not override it.
 
