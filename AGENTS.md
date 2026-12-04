@@ -38,8 +38,9 @@ work. Use the configured connection for credentials. The
 contains the canonical skill pages. When publishing a skill revision, update the
 repository's expected blob ID only for launchers that declare a pin.
 
-Workers receive only own direction, selected issue/handover, route flags and
-applicable contracts. Switch to own orchestrator for pending intake or the
+Workers receive only own lane direction (the dependency direction on the lane's
+Notion development page), selected issue/handover, route flags and applicable
+contracts. Switch to own orchestrator for pending intake or the
 independent five-terminal-run review. Never mix raw other-lane requests into
 worker context. No background LLM wake is configured.
 
