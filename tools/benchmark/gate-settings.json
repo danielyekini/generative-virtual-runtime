@@ -15,7 +15,7 @@
     "status": "DEFINED",
     "policyVersion": "1.0",
     "authority": "Operator delegated gate definition in chat on 2026-10-08; these rules are frozen before new implementation attempts. Approval is of the policy, not existing output.",
-    "document": "docs/evaluations/visual-acceptance-policy.md",
+    "document": "https://app.notion.com/p/41f0c600341a8148b276cb470220e0e6",
     "aggregate": {
       "maxFrameFractionBeyond": 0.005,
       "maxWindowMeanFractionBeyond": 0.002,
