@@ -1,6 +1,6 @@
 # Generative Virtual Runtime
 
-GVR is a generative runtime environment for natural human–LLM interaction: instead of a text chat window, the model answers with interactive audiovisual responses built in real time. Author in **MotionScript**, validate and sample **Scene IR**, then draw with a canvas renderer. Studio is the human and agent workbench; Lottie/SVG import is available but deprecated. Interactive audiovisual teaching is the adopted direction, not current support.
+GVR is a runtime environment for natural human–LLM interaction: instead of a text chat window, the model answers with interactive audiovisual responses built in real time. Author in **MotionScript**, validate and sample **Scene IR**, then draw with a canvas renderer. Studio is the human and agent workbench; Lottie/SVG import is available but deprecated. Interactive audiovisual teaching is the adopted direction, not current support.
 
 Start with the [charter](https://app.notion.com/p/42b0c600341a81cd8b75f73309efcb4b), [milestones](https://github.com/danielyekini/generative-virtual-runtime/milestones), [operating handbook](https://app.notion.com/p/41f0c600341a81c29928f8467248f25d) (authority, personas and procedures), and [operations tools](tools/gvr-ops/README.md). GitHub issues/Project own active work; [config](tools/gvr-ops/config.json) records verified routing IDs. [Current capabilities](packages/schema/capabilities/current-capabilities.md) distinguishes implementation from plans.
 
