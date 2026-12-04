@@ -4,6 +4,6 @@ description: Apply an explicit user change to GVR product or capability directio
 ---
 
 Load the canonical [Notion skill](https://app.notion.com/p/41f0c600341a8198aeddcada2fb28efe) with an authorised Notion reader.
-Expected Git blob: `64ac860b04614b42440715418b02c55e5363db2c`.
+Expected Git blob: `fbc945a70818d95ce8973e9a962831f6bb03c3c8`.
 
 Follow the skill bootstrap in [AGENTS.md](../../../AGENTS.md) before claiming or changing work.

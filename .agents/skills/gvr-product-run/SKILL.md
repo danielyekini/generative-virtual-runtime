@@ -4,6 +4,6 @@ description: Execute the next authorised product work item autonomously in the G
 ---
 
 Load the canonical [Notion skill](https://app.notion.com/p/41f0c600341a813baa31f7bcf12c38bb) with an authorised Notion reader.
-Expected Git blob: `e33cac43cc9de27d1576f057a3db8c04349a09c6`.
+Expected Git blob: `6c989764b5f1d8c5e0564ccf562968fd80b62ec7`.
 
 Follow the skill bootstrap in [AGENTS.md](../../../AGENTS.md) before claiming or changing work.
