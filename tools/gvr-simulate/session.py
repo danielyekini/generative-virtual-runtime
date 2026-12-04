@@ -1,0 +1,77 @@
+"""Create a session with frozen prompts or close, package and bank it."""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import shutil
+from uuid import uuid4
+
+from bank import ROOT, ingest, sha256
+from pack.tools.package_session import package
+
+PACK = Path(__file__).resolve().parent / "pack"
+
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def save(path, session):
+    path.write_text(json.dumps(session, indent=2) + "\n", encoding="utf-8")
+
+
+def start(directory, title, video):
+    if not 1 <= len(title.strip()) <= 200:
+        raise ValueError("Title must contain 1 to 200 characters")
+    session = json.loads((PACK / "templates/session.json").read_text())
+    session.update(id=uuid4().hex, title=title.strip(), createdAt=timestamp())
+    directory.mkdir(parents=True)
+    shutil.copytree(PACK / "system-prompts", directory / "system-prompts")
+    session["promptSha256"] = {
+        role: sha256(directory / path) for role, path in session["promptFiles"].items()
+    }
+    if video:
+        asset = directory / "reference.mp4"
+        shutil.copyfile(video, asset)
+        session["video"] = {"path": asset.name, "originalName": video.name, "sha256": sha256(asset)}
+    (directory / "turns").mkdir()
+    (directory / "review").mkdir()
+    save(directory / "session.json", session)
+
+
+def finish(directory, archive, bank):
+    path = directory / "session.json"
+    session = json.loads(path.read_text())
+    for role, relative in session["promptFiles"].items():
+        if sha256(directory / relative) != session["promptSha256"][role]:
+            raise ValueError(f"Pinned {role} prompt changed during the simulation")
+    closing = not session["closed"]
+    if closing:
+        session.update(closed=True, closedAt=timestamp())
+        save(path, session)
+    try:
+        package(directory, archive)
+    except Exception:
+        if closing:
+            session.update(closed=False, closedAt=None)
+            save(path, session)
+        raise
+    return ingest(archive, bank)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    init = commands.add_parser("start")
+    init.add_argument("directory", type=Path)
+    init.add_argument("--title", default="GVR simulation")
+    init.add_argument("--video", type=Path)
+    close = commands.add_parser("finish")
+    close.add_argument("directory", type=Path)
+    close.add_argument("archive", type=Path)
+    close.add_argument("--bank", type=Path, default=ROOT / "work/simulation-bank")
+    args = parser.parse_args()
+    if args.command == "start":
+        start(args.directory, args.title, args.video)
+    else:
+        print(finish(args.directory, args.archive, args.bank))

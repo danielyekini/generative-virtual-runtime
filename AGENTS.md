@@ -12,6 +12,7 @@ Notion. Link the exact record from the GitHub ticket and run handover.
 
 Invoke a repository skill without supplying an issue ID.
 A rough GVR idea in ordinary language is enough to invoke `$gvr-idea-proposal`.
+Use `$gvr-simulate` with a prompt or an MP4 to start a standalone simulation.
 
 | Invocation | Canonical instructions |
 | --- | --- |
@@ -20,10 +21,12 @@ A rough GVR idea in ordinary language is enough to invoke `$gvr-idea-proposal`.
 | `$gvr-engine-orchestrator` | [.agents/skills/gvr-engine-orchestrator/SKILL.md](.agents/skills/gvr-engine-orchestrator/SKILL.md) |
 | `$gvr-product-orchestrator` | [.agents/skills/gvr-product-orchestrator/SKILL.md](.agents/skills/gvr-product-orchestrator/SKILL.md) |
 | `$gvr-idea-proposal` | [.agents/skills/gvr-idea-proposal/SKILL.md](.agents/skills/gvr-idea-proposal/SKILL.md) |
+| `$gvr-simulate` | [.agents/skills/gvr-simulate/SKILL.md](.agents/skills/gvr-simulate/SKILL.md) |
 | `$gvr-direction-change` | [.agents/skills/gvr-direction-change/SKILL.md](.agents/skills/gvr-direction-change/SKILL.md) |
 
-Each local skill file is a launcher. If the runtime does not discover skills
-automatically, open the launcher from the table. Fetch its linked Notion page
+The simulation skill is self-contained and runs under `work/`. If the runtime
+does not discover skills automatically, open the skill file from the table.
+The operational skill files are Notion launchers. Fetch the linked Notion page
 using the session's authorised Notion reader. Idea capture reads the current
 procedure at the fixed Notion page in its launcher. For a launcher with an
 expected blob ID, extract the single Markdown code

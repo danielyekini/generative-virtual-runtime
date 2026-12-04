@@ -93,10 +93,14 @@ class InstallationAcceptance(unittest.TestCase):
 
     def test_canonical_personas_and_idea_capture_navigation(self):
         paths = list((ROOT / '.agents/skills').glob('gvr-*/SKILL.md'))
-        self.assertEqual({p.parent.name for p in paths}, {'gvr-engine-run', 'gvr-product-run', 'gvr-engine-orchestrator', 'gvr-product-orchestrator', 'gvr-direction-change', 'gvr-idea-proposal'})
+        self.assertEqual({p.parent.name for p in paths}, {'gvr-engine-run', 'gvr-product-run', 'gvr-engine-orchestrator', 'gvr-product-orchestrator', 'gvr-direction-change', 'gvr-idea-proposal', 'gvr-simulate'})
         for path in paths:
             text = path.read_text()
             self.assertRegex(text, r'^---\nname: ' + re.escape(path.parent.name) + r'\n')
+            if path.parent.name == 'gvr-simulate':
+                self.assertIn('../../../tools/gvr-simulate/README.md', text)
+                self.assertIn('session.py start', text)
+                continue
             self.assertRegex(text, r'https://app\.notion\.com/p/[0-9a-f]{32}\)')
             if path.parent.name == 'gvr-idea-proposal':
                 self.assertIn('https://app.notion.com/p/4230c600341a810d84b5de0192b99604', text)
