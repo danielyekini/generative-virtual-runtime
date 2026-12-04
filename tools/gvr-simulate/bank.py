@@ -19,6 +19,17 @@ def sha256(path):
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def is_evidence_package(folder):
+    manifest = folder / "package-manifest.json"
+    if not manifest.is_file():
+        return False
+    try:
+        metadata = json.loads(manifest.read_bytes())
+    except (UnicodeError, ValueError):
+        return False
+    return isinstance(metadata, dict) and metadata.get("kind") == "evidence-only"
+
+
 def ingest(source, bank):
     bank.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".import-", dir=bank) as scratch:
@@ -44,16 +55,19 @@ def ingest(source, bank):
                 paths.add(path)
             bundle.extractall(stage / "files")
             files = sorted(path for path in (stage / "files").rglob("*") if path.is_file())
-        candidates = [str(path.relative_to(stage)) for path in files
-                      if path.suffix == ".ms" or path.name == "transcript.json"]
-        inspect = subprocess.run(
-            ["node", "--import", "tsx", str(ROOT / "tools/gvr-simulate/inspect.ts"), str(stage)],
-            cwd=ROOT, input=json.dumps(candidates), text=True, capture_output=True, check=True,
-        )
+        studio_candidates = []
+        if not is_evidence_package(stage / "files"):
+            candidates = [str(path.relative_to(stage)) for path in files
+                          if path.suffix == ".ms" or path.name == "transcript.json"]
+            inspect = subprocess.run(
+                ["node", "--import", "tsx", str(ROOT / "tools/gvr-simulate/inspect.ts"), str(stage)],
+                cwd=ROOT, input=json.dumps(candidates), text=True, capture_output=True, check=True,
+            )
+            studio_candidates = json.loads(inspect.stdout)
         (stage / "record.json").write_text(json.dumps({
             "schemaVersion": 1, "sha256": digest, "originalName": source.name,
             "files": [str(path.relative_to(stage)) for path in files],
-            "studioCandidates": json.loads(inspect.stdout),
+            "studioCandidates": studio_candidates,
         }, indent=2) + "\n")
         try:
             stage.rename(destination)

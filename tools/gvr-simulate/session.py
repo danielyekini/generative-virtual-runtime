@@ -47,21 +47,25 @@ def start(directory, title, video, director_prompt, implementer_prompt):
     save(directory / "session.json", session)
 
 
-def finish(directory, archive, bank):
+def finish(directory, archive, bank, *, evidence_only=False):
     path = directory / "session.json"
     session = json.loads(path.read_text())
     for role, relative in session["promptFiles"].items():
         if sha256(directory / relative) != session["promptSha256"][role]:
             raise ValueError(f"Pinned {role} prompt changed during the simulation")
     closing = not session["closed"]
+    kind = "evidence-only" if evidence_only else "transcript"
+    if not closing and session.get("packageKind", "transcript") != kind:
+        raise ValueError("Retry with the original package mode")
     if closing:
-        session.update(closed=True, closedAt=timestamp())
+        session.update(closed=True, closedAt=timestamp(), packageKind=kind)
         save(path, session)
     try:
-        package(directory, archive)
+        package(directory, archive, evidence_only=evidence_only)
     except Exception:
         if closing:
             session.update(closed=False, closedAt=None)
+            session.pop("packageKind")
             save(path, session)
         raise
     return ingest(archive, bank)
@@ -79,9 +83,11 @@ if __name__ == "__main__":
     close = commands.add_parser("finish")
     close.add_argument("directory", type=Path)
     close.add_argument("archive", type=Path)
+    close.add_argument("--evidence-only", action="store_true",
+                       help="Preserve an MP4 or failed run without publishing a Studio transcript")
     close.add_argument("--bank", type=Path, default=ROOT / "work/simulation-bank")
     args = parser.parse_args()
     if args.command == "start":
         start(args.directory, args.title, args.video, args.director_prompt, args.implementer_prompt)
     else:
-        print(finish(args.directory, args.archive, args.bank))
+        print(finish(args.directory, args.archive, args.bank, evidence_only=args.evidence_only))
