@@ -23,11 +23,12 @@ Use `$gvr-simulate` with a prompt or an MP4 to start a standalone simulation.
 | `$gvr-idea-proposal` | [.agents/skills/gvr-idea-proposal/SKILL.md](.agents/skills/gvr-idea-proposal/SKILL.md) |
 | `$gvr-simulate` | [.agents/skills/gvr-simulate/SKILL.md](.agents/skills/gvr-simulate/SKILL.md) |
 | `$gvr-direction-change` | [.agents/skills/gvr-direction-change/SKILL.md](.agents/skills/gvr-direction-change/SKILL.md) |
+| `$gvr-corrector-contrarian` | [.agents/skills/gvr-corrector-contrarian/SKILL.md](.agents/skills/gvr-corrector-contrarian/SKILL.md) |
 
 Each local skill file is a launcher. If the runtime does not discover skills
 automatically, open the launcher from the table. Fetch its linked Notion page
-using the session's authorised Notion reader. Idea capture and standalone
-simulation read the current procedure at the fixed Notion page in their
+using the session's authorised Notion reader. Idea capture, standalone simulation and independent
+Corrector/Contrarian review read the current procedure at the fixed Notion page in their
 launchers. For a launcher with an expected blob ID, extract the single Markdown code
 block, preserving its content and restoring one final newline. Compare its Git
 blob ID with the expected ID in the launcher (use `git hash-object --stdin`
