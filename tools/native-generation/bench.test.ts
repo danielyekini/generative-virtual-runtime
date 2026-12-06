@@ -147,7 +147,7 @@ describe("bench helpers", () => {
   it("lean variant drops only the provenance sections of the real reference", () => {
     const { markdown } = loadAuthoringReference(root);
     const lean = stripProvenance(markdown);
-    const headings = (s: string) => s.split("\n").filter((l) => /^#{1,6} /.test(l));
+    const headings = (s: string) => s.split(/\r?\n/).filter((l) => /^#{1,6} /.test(l));
     expect(markdown).toContain("### Input identity");
     expect(lean).not.toContain("### Input identity");
     expect(lean).not.toContain("## Snapshot metadata");
