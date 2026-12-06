@@ -55,6 +55,29 @@ export function maxOutputTokensFromEnv(): number {
   return value;
 }
 
+const RETRYABLE_STATUS = new Set([429, 503]);
+const MAX_RATE_LIMIT_RETRIES = 5;
+const MAX_RATE_LIMIT_WAIT_MS = 120_000;
+
+/** How long to wait before retrying: the provider's Retry-After (seconds or a date), else 2, 4, 8… s; capped. */
+export function retryDelayMs(retryAfter: string | null, attempt: number, now = Date.now()): number {
+  let ms = 2_000 * 2 ** attempt;
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds)) ms = seconds * 1000;
+    else if (!Number.isNaN(Date.parse(retryAfter))) ms = Date.parse(retryAfter) - now;
+  }
+  return Math.min(Math.max(ms, 0), MAX_RATE_LIMIT_WAIT_MS);
+}
+
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(cancelled());
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => { clearTimeout(timer); reject(cancelled()); }, { once: true });
+  });
+}
+
 function cancelled(): Error {
   const err = new Error("generation cancelled");
   err.name = "AbortError";
@@ -87,23 +110,29 @@ export class OpenAICompatibleGenerator implements MotionScriptGenerator {
       if (!key) throw new Error(`${this.keyEnv} is not set`);
       headers.Authorization = `Bearer ${key}`;
     }
-    const started = performance.now();
-    const response = await fetch(`${this.baseUrl}/chat/completions`, {
-      method: "POST",
-      signal,
-      headers,
-      body: JSON.stringify({
-        model: this.modelId,
-        stream: true,
-        stream_options: { include_usage: true },
-        max_tokens: this.maxTokens,
-        temperature: 0.2,
-        messages: [
-          { role: "system", content: system ?? DEFAULT_SYSTEM },
-          { role: "user", content: prompt },
-        ],
-      }),
+    const body = JSON.stringify({
+      model: this.modelId,
+      stream: true,
+      stream_options: { include_usage: true },
+      max_tokens: this.maxTokens,
+      temperature: 0.2,
+      messages: [
+        { role: "system", content: system ?? DEFAULT_SYSTEM },
+        { role: "user", content: prompt },
+      ],
     });
+    // Free tiers rate-limit hard: wait as long as the provider asks, then retry.
+    let started = performance.now();
+    let response: Response;
+    for (let attempt = 0; ; attempt++) {
+      started = performance.now();
+      response = await fetch(`${this.baseUrl}/chat/completions`, { method: "POST", signal, headers, body });
+      if (!RETRYABLE_STATUS.has(response.status) || attempt >= MAX_RATE_LIMIT_RETRIES) break;
+      const waitMs = retryDelayMs(response.headers.get("retry-after"), attempt);
+      await response.body?.cancel();
+      console.error(`${this.providerId}: HTTP ${response.status}, retrying in ${Math.round(waitMs / 1000)} s`);
+      await sleep(waitMs, signal);
+    }
     if (!response.ok || !response.body) {
       // The body may name the problem (bad model id, quota); it never contains the key.
       const detail = response.body ? (await response.text()).slice(0, 300) : "";

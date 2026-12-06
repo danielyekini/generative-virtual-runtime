@@ -3,11 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { costUsd, estimateUsd, loadPrices } from "./bench-cost.js";
-import { OpenAICompatibleGenerator, keyEnvFor, parseModelSpec } from "./hosted-adapters.js";
+import { OpenAICompatibleGenerator, keyEnvFor, parseModelSpec, retryDelayMs } from "./hosted-adapters.js";
 import type { GenerationChunk } from "./types.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
@@ -70,6 +71,36 @@ describe("OpenAI-compatible adapter", () => {
     vi.stubEnv("GROQ_API_KEY", "k");
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":"model not found"}', { status: 404 })));
     await expect(new OpenAICompatibleGenerator({ provider: "groq", modelId: "nope" }).stream("p")).rejects.toThrow(/HTTP 404.*model not found/);
+  });
+
+  it("waits out a rate limit and retries, honouring Retry-After", async () => {
+    vi.stubEnv("GROQ_API_KEY", "k");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("slow down", { status: 429, headers: { "retry-after": "0" } }))
+      .mockResolvedValueOnce(sse([{ choices: [{ delta: { content: "complete;\n" } }] }]));
+    vi.stubGlobal("fetch", fetchMock);
+    const out = await new OpenAICompatibleGenerator({ provider: "groq", modelId: "m" }).stream("p");
+    expect(out).toBe("complete;");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after repeated rate limits with the provider's message", async () => {
+    vi.stubEnv("GROQ_API_KEY", "k");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi.fn(async () => new Response("quota exhausted", { status: 429, headers: { "retry-after": "0" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(new OpenAICompatibleGenerator({ provider: "groq", modelId: "m" }).stream("p")).rejects.toThrow(/HTTP 429.*quota exhausted/);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+  });
+
+  it("computes retry delays from seconds, dates, or backoff, capped at two minutes", () => {
+    expect(retryDelayMs("7", 0)).toBe(7_000);
+    expect(retryDelayMs(new Date(10_000).toUTCString(), 0, 4_000)).toBe(6_000);
+    expect(retryDelayMs(null, 0)).toBe(2_000);
+    expect(retryDelayMs(null, 2)).toBe(8_000);
+    expect(retryDelayMs("3600", 0)).toBe(120_000);
   });
 });
 
