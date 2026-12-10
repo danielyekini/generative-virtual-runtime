@@ -93,7 +93,7 @@ class InstallationAcceptance(unittest.TestCase):
 
     def test_canonical_personas_and_idea_capture_navigation(self):
         paths = list((ROOT / '.agents/skills').glob('gvr-*/SKILL.md'))
-        self.assertEqual({p.parent.name for p in paths}, {'gvr-engine-run', 'gvr-product-run', 'gvr-engine-orchestrator', 'gvr-product-orchestrator', 'gvr-direction-change', 'gvr-idea-proposal', 'gvr-simulate', 'gvr-corrector-contrarian'})
+        self.assertEqual({p.parent.name for p in paths}, {'gvr-engine-run', 'gvr-product-run', 'gvr-engine-orchestrator', 'gvr-product-orchestrator', 'gvr-direction-change', 'gvr-idea-proposal', 'gvr-simulate', 'gvr-corrector-contrarian', 'gvr-ask', 'gvr-explain-action'})
         for path in paths:
             text = path.read_text()
             self.assertRegex(text, r'^---\nname: ' + re.escape(path.parent.name) + r'\n')
