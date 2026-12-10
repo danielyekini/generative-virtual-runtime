@@ -1,7 +1,15 @@
 # Deployed by #263. Free-tier Cloudflare project; stop-and-ask before Workers Paid.
+# Provision steps: see README.md "Hosted deploy". Binding IDs are filled after
+# `wrangler d1 create` / `wrangler r2 bucket create` on the operator account.
 name = "gvr-studio-api"
 main = "src/worker.ts"
 compatibility_date = "2024-11-01"
+
+# Studio static build (app/playground/dist) attached at deploy time.
+[assets]
+directory = "../playground/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"
@@ -15,3 +23,5 @@ bucket_name = "gvr-studio-uploads"
 
 [vars]
 LIBRARY_VISIBILITY = "team"
+# OLLAMA_UPSTREAM and OPENAI_COMPAT_* stay unset until a hosted model path is approved (#247).
+# Set secrets with: wrangler secret put OPENAI_COMPAT_API_KEY

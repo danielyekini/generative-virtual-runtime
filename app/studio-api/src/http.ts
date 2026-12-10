@@ -72,6 +72,8 @@ export interface LibraryApiOptions {
   store: LibraryStore;
   localUser?: string;
   backend?: LibrarySession["backend"];
+  /** Hosted Worker: require Cloudflare Access; reject X-Studio-User. */
+  requireAccess?: boolean;
 }
 
 /** Same-origin `/api/library/*` handler for Worker and local Vite middleware. */
@@ -79,7 +81,7 @@ export async function handleLibraryApi(request: Request, options: LibraryApiOpti
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/library")) return bad("not found", 404);
 
-  const identity = resolveIdentity(request, options.localUser);
+  const identity = resolveIdentity(request, options.localUser, { requireAccess: options.requireAccess === true });
   if (!identity) return bad("unauthorised", 401);
 
   const session: LibrarySession = {
