@@ -131,4 +131,15 @@ describe("studio library API", () => {
       backend: "configured",
     });
   });
+
+  it("rejects local identity headers when Access is required", async () => {
+    const store = new MemoryLibraryStore();
+    const response = await handleLibraryApi(
+      new Request("http://studio.test/api/library/session", {
+        headers: { "X-Studio-User": "local@studio.dev" },
+      }),
+      { store, requireAccess: true },
+    );
+    expect(response.status).toBe(401);
+  });
 });
