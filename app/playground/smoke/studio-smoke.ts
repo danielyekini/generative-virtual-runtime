@@ -269,10 +269,10 @@ try {
   await ev(`(() => { const s = document.querySelector('#library-search'); s.value = 'binary tree'; s.dispatchEvent(new Event('input')); })()`);
   const found = await ev("[...document.querySelectorAll('#library-grid article')].map(b => b.dataset.key)");
   check("picker search filters programs", found.length === 1 && found[0] === "story:two-ways-through-a-binary-tree", found);
-  await ev(`(() => { const s = document.querySelector('#library-search'); s.value = ''; s.dispatchEvent(new Event('input')); [...document.querySelectorAll('#library-collections button')].find(b => b.textContent.startsWith('Test frames')).click(); })()`);
+  await ev(`(() => { const s = document.querySelector('#library-search'); s.value = ''; s.dispatchEvent(new Event('input')); [...document.querySelectorAll('#library-collections button')].find(b => b.textContent.startsWith('Development tests')).click(); })()`);
   const frames = await ev("[...document.querySelectorAll('#library-grid article')].map(b => b.dataset.key)");
-  check("collection chip narrows the picker", frames.length > 0 && frames.every((item: string) => item.startsWith("frame:")), frames);
-  check("Test frames holds the capability probes (P031)", ["frame:clip-mask", "frame:dynamic-text", "frame:path-progress", "frame:physics-marble", "frame:spatial-crane", "frame:spatial-echo", "frame:spatial-home", "frame:spatial-seams", "frame:alpha-matte"].every((key) => frames.includes(key)), frames);
+  check("collection chip narrows the picker", frames.length > 0 && frames.every((item: string) => item.startsWith("frame:") || item.startsWith("import:")), frames);
+  check("Development tests holds the capability probes (P031 / #250)", ["frame:clip-mask", "frame:dynamic-text", "frame:path-progress", "frame:physics-marble", "frame:spatial-crane", "frame:spatial-echo", "frame:spatial-home", "frame:spatial-seams", "frame:alpha-matte"].every((key) => frames.includes(key)), frames);
   await ev(`[...document.querySelectorAll('#library-collections button')].find(b => b.textContent.startsWith('Stories')).click()`);
   const storyKeys = await ev("[...document.querySelectorAll('#library-grid article')].map(b => b.dataset.key)");
   check("Stories no longer lists capability probes", storyKeys.length > 10 && storyKeys.every((item: string) => item.startsWith("story:")) && !storyKeys.includes("story:clip-mask"), storyKeys);
@@ -459,7 +459,7 @@ try {
 
   await navigate("/#library");
   check("Library route restores saved favourites and tags", await ev(`document.querySelector('article[data-key="sample:ball"] .favourite').getAttribute('aria-pressed') === 'true' && document.querySelector('article[data-key="sample:ball"] input').value.includes('smoke-tag')`));
-  check("My programs survive reload", await ev(`[...document.querySelectorAll('#library-grid article')].some(c => c.querySelector('h3').textContent === 'broken-upload')`));
+  check("Saved team programs survive reload", await ev(`[...document.querySelectorAll('#library-grid article')].some(c => c.querySelector('h3').textContent === 'broken-upload')`));
   await ev(`document.querySelector('#library-paste').click()`);
   await ev(`(() => { const b = document.querySelector('#library-source'); b.value = 'scene "saved-draft" {};'; const t = document.querySelector('#library-name'); t.value = 'Saved draft'; })()`);
   await ev(`document.querySelector('#library-player').click()`);
@@ -469,7 +469,7 @@ try {
   await ev(`window.originalSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(){throw new DOMException('full', 'QuotaExceededError')}; document.querySelector('#library-save').click();`);
   check("failed save reports storage failure and keeps editor source", await visible('#library-error') && await visible('#library-editor') && await ev(`document.querySelector('#library-source').value.includes('saved-draft') && location.hash === '#library'`));
   await ev(`Storage.prototype.setItem = window.originalSetItem; document.querySelector('#library-save').click();`);
-  check("Paste saves to My programs and opens without running", (await player()).programName === "Saved draft" && (await player()).runState === "not-run");
+  check("Paste saves to the team library and opens without running", (await player()).programName === "Saved draft" && (await player()).runState === "not-run");
   await ev(`document.querySelector('#open-library').click(); document.querySelector('#library-new').click();`);
   check("New opens a full blank editor", await visible('#library-editor') && await ev(`document.querySelector('#library-source').value === ''`));
   await shot("7-library-editor");

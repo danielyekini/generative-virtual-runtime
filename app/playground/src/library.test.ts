@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compileMotionScript } from "@gvr/compiler";
 import {
-  MINE_COLLECTION,
+  DEFAULT_SAVE_COLLECTION,
   collectionsOf,
   decodeMine,
   encodeMine,
@@ -31,7 +31,7 @@ describe("filterLibrary", () => {
   it("filters by collection and returns everything for an empty query", () => {
     expect(filterLibrary(entries, { text: "", collection: "all" })).toHaveLength(4);
     expect(filterLibrary(entries, { text: "", collection: "Frames" }).map((e) => e.key)).toEqual(["frame:text"]);
-    expect(filterLibrary(entries, { text: "ball", collection: MINE_COLLECTION }).map((e) => e.key)).toEqual(["mine:a"]);
+    expect(filterLibrary(entries, { text: "ball", collection: DEFAULT_SAVE_COLLECTION }).map((e) => e.key)).toEqual(["mine:a"]);
     expect(filterLibrary(entries, { text: "ball", collection: "Stories" })).toEqual([]);
   });
 
@@ -39,7 +39,7 @@ describe("filterLibrary", () => {
     expect(collectionsOf(entries)).toEqual([
       { name: "Stories", count: 2 },
       { name: "Frames", count: 1 },
-      { name: MINE_COLLECTION, count: 1 },
+      { name: DEFAULT_SAVE_COLLECTION, count: 1 },
     ]);
   });
 });

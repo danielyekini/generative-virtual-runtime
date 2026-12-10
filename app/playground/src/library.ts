@@ -7,6 +7,7 @@ import type { SourceSpan } from "@gvr/schema";
 export type ProgramOrigin = "installed" | "mine";
 /** How Run turns the source into Scene IR: compile, or one of the importers. */
 export type ProgramFormat = "motionscript" | "fixture" | "lottie" | "svg";
+export type SyncStatus = "saved" | "saving" | "not-synced" | "offline";
 
 export interface ProgramEntry {
   /** Stable key, for example `preset:bunny` or `mine:1730000000000-ab12`. */
@@ -19,6 +20,12 @@ export interface ProgramEntry {
   format: ProgramFormat;
   source: string;
   tags?: string[];
+  /** Original upload file name when the backend preserved source bytes. */
+  originalName?: string;
+  /** Backend library entry id when synced. */
+  remoteId?: string;
+  sha256?: string;
+  syncStatus?: SyncStatus;
 }
 
 export interface LibraryQuery {
@@ -59,7 +66,9 @@ export function sceneIdOf(source: string): string | undefined {
   return /scene\s+"([^"]+)"/.exec(source)?.[1];
 }
 
+/** @deprecated Prefer Development tests / Stories / Simulations after #250. */
 export const MINE_COLLECTION = "My programs";
+export const DEFAULT_SAVE_COLLECTION = "Development tests";
 export const STORAGE_KEY = "gvr.studio.library.v1";
 
 export interface StoredProgram {
@@ -67,12 +76,27 @@ export interface StoredProgram {
   label: string;
   source: string;
   format?: ProgramFormat;
+  collection?: string;
+  originalName?: string;
+  remoteId?: string;
+  sha256?: string;
+  syncStatus?: SyncStatus;
 }
 
 export function encodeMine(entries: readonly ProgramEntry[]): string {
   const stored: StoredProgram[] = entries
     .filter((entry) => entry.origin === "mine")
-    .map((entry) => ({ key: entry.key, label: entry.label, source: entry.source, ...(entry.format !== "motionscript" ? { format: entry.format } : {}) }));
+    .map((entry) => ({
+      key: entry.key,
+      label: entry.label,
+      source: entry.source,
+      collection: entry.collection,
+      ...(entry.format !== "motionscript" ? { format: entry.format } : {}),
+      ...(entry.originalName ? { originalName: entry.originalName } : {}),
+      ...(entry.remoteId ? { remoteId: entry.remoteId } : {}),
+      ...(entry.sha256 ? { sha256: entry.sha256 } : {}),
+      ...(entry.syncStatus ? { syncStatus: entry.syncStatus } : {}),
+    }));
   return JSON.stringify({ version: 1, programs: stored });
 }
 
@@ -83,10 +107,16 @@ export function decodeMine(raw: string | null | undefined): ProgramEntry[] {
     if (parsed.version !== 1 || !Array.isArray(parsed.programs)) return [];
     return parsed.programs.flatMap((item: unknown) => {
       if (!item || typeof item !== "object") return [];
-      const { key, label, source, format } = item as Partial<StoredProgram>;
+      const { key, label, source, format, collection, originalName, remoteId, sha256, syncStatus } = item as Partial<StoredProgram>;
       if (typeof key !== "string" || !key.startsWith("mine:") || typeof label !== "string" || typeof source !== "string") return [];
-      const entry = mineEntry(key, label, source);
+      const entry = mineEntry(key, label, source, typeof collection === "string" ? collection : DEFAULT_SAVE_COLLECTION);
       if (format === "fixture" || format === "lottie" || format === "svg") entry.format = format;
+      if (typeof originalName === "string") entry.originalName = originalName;
+      if (typeof remoteId === "string") entry.remoteId = remoteId;
+      if (typeof sha256 === "string") entry.sha256 = sha256;
+      if (syncStatus === "saved" || syncStatus === "saving" || syncStatus === "not-synced" || syncStatus === "offline") {
+        entry.syncStatus = syncStatus;
+      }
       return [entry];
     });
   } catch {
@@ -94,16 +124,18 @@ export function decodeMine(raw: string | null | undefined): ProgramEntry[] {
   }
 }
 
-export function mineEntry(key: string, label: string, source: string): ProgramEntry {
+export function mineEntry(key: string, label: string, source: string, collection = DEFAULT_SAVE_COLLECTION): ProgramEntry {
   const scene = sceneIdOf(source);
+  const normalised = collection === MINE_COLLECTION ? DEFAULT_SAVE_COLLECTION : collection;
   return {
     key,
     label,
-    caption: scene ? `Your program · scene "${scene}"` : "Your program",
-    collection: MINE_COLLECTION,
+    caption: scene ? `Team program · scene "${scene}"` : "Team program",
+    collection: normalised,
     origin: "mine",
     format: "motionscript",
     source,
+    syncStatus: "offline",
   };
 }
 

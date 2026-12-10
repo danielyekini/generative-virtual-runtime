@@ -1,11 +1,24 @@
 import { CanvasRenderer } from "@gvr/canvas-renderer";
 import { AnimationRuntime } from "@gvr/runtime";
 import type { SceneIR } from "@gvr/schema";
-import { decodeMine, encodeMine, filterLibrary, mineEntry, programNameFromFile, STORAGE_KEY, type ProgramEntry, type ProgramFormat } from "../library";
+import {
+  decodeMine,
+  DEFAULT_SAVE_COLLECTION,
+  encodeMine,
+  filterLibrary,
+  mineEntry,
+  programNameFromFile,
+  STORAGE_KEY,
+  type ProgramEntry,
+  type ProgramFormat,
+  type SyncStatus,
+} from "../library";
 import { transcriptIdFromKey } from "./gvr-transcript";
+import { LIBRARY_COLLECTIONS, TEAM_COLLECTIONS, type TeamCollection } from "./library-collections";
+import { libraryRemote, type LibrarySession, type RemoteLibraryEntry } from "./library-remote";
 import { FORMAT_LABELS, formatForFile } from "./programs";
 import { runProgram } from "./run";
-import { decodeRecent, read, RECENT_KEY } from "./settings";
+import { decodeRecent, read, RECENT_KEY, write } from "./settings";
 import { decodeMeta, META_KEY, parseTags, type LibraryMeta } from "./library-state";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -14,21 +27,35 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-const COLLECTIONS = ["Stories", "Test frames", "Runtime scenes", "Interactive", "My programs", "Imports", "Transcripts"];
+const COLLECTIONS = [...LIBRARY_COLLECTIONS];
+const IMPORT_DISMISS_KEY = "gvr.studio.library-import-dismissed.v1";
 // Studio poster policy: 35% of duration. This is deliberately outside MotionScript.
 const POSTER = 0.35;
+
+function syncLabel(status: SyncStatus | undefined): string {
+  switch (status) {
+    case "saved": return "✓ Saved";
+    case "saving": return "Saving…";
+    case "not-synced": return "↻ Not synced · Retry";
+    case "offline": return "☁ Offline copy";
+    default: return "";
+  }
+}
 
 export class LibraryPage {
   private meta: LibraryMeta = decodeMeta(read(META_KEY));
   private collection = "all";
   private favourites = false;
+  private transcriptScope: "own" | "team" = "own";
   private editorFormat: ProgramFormat = "motionscript";
+  private editorOriginalName: string | null = null;
   private observer: IntersectionObserver;
   private scenes = new Map<string, SceneIR | null>();
   private durations = new Map<string, number>();
   private queue: (() => void)[] = [];
   private scheduled = false;
   private sorting = false;
+  private session: LibrarySession | null = null;
 
   constructor(
     private catalogue: ProgramEntry[],
@@ -36,6 +63,8 @@ export class LibraryPage {
       open(entry: ProgramEntry): void;
       back(): void;
       importTranscript?(source: string): { status: "not-transcript" } | { status: "invalid"; message: string } | { status: "imported" };
+      listLocalTranscripts?(): ProgramEntry[];
+      encodeLocalTranscript?(entry: ProgramEntry): string | null;
     },
   ) {
     this.observer = new IntersectionObserver((entries) => {
@@ -73,6 +102,7 @@ export class LibraryPage {
           this.favourites = false;
           $("library-favourites").setAttribute("aria-pressed", "false");
           $<HTMLInputElement>("library-search").value = "";
+          void this.syncTranscriptUpload(file.name, source);
           this.render();
           return;
         }
@@ -80,15 +110,23 @@ export class LibraryPage {
           this.error(imported.message);
           return;
         }
-        this.editor(source, programNameFromFile(file.name), formatForFile(file.name, source));
+        this.editor(source, programNameFromFile(file.name), formatForFile(file.name, source), file.name);
       }).catch(() => this.error("Could not read that file. Your editor text is unchanged."));
     };
-    $("library-save").onclick = () => this.save();
+    $("library-save").onclick = () => { void this.save(); };
+    $("library-import-yes")?.addEventListener("click", () => { void this.importBrowserData(); });
+    $("library-import-no")?.addEventListener("click", () => {
+      write(IMPORT_DISMISS_KEY, "1");
+      $("library-import").hidden = true;
+    });
+    $("library-retry-sync")?.addEventListener("click", () => { void this.retryUnsynced(); });
+    void this.bootstrapRemote();
   }
 
   show(): void {
     this.render();
     $("library-title").focus({ preventScroll: true });
+    void this.bootstrapRemote();
   }
 
   private error(message: string): void {
@@ -113,7 +151,13 @@ export class LibraryPage {
     return true;
   }
 
-  private editor(source: string, title: string, format: ProgramFormat): void {
+  private replaceMine(entries: ProgramEntry[]): boolean {
+    if (!this.persist(STORAGE_KEY, encodeMine(entries))) return false;
+    this.catalogue.splice(0, this.catalogue.length, ...this.catalogue.filter((p) => p.origin !== "mine"), ...entries);
+    return true;
+  }
+
+  private editor(source: string, title: string, format: ProgramFormat, originalName: string | null = null): void {
     // Existing authoring text survives page navigation. Never overwrite a nonempty draft silently.
     const box = $<HTMLTextAreaElement>("library-source");
     if (box.value && box.value !== source) {
@@ -124,27 +168,230 @@ export class LibraryPage {
     }
     this.error("");
     this.editorFormat = format;
+    this.editorOriginalName = originalName;
     $<HTMLInputElement>("library-name").value = title;
     box.value = source;
     $("library-format").textContent = FORMAT_LABELS[format];
+    const collection = $<HTMLSelectElement>("library-collection");
+    if (collection && !TEAM_COLLECTIONS.includes(collection.value as TeamCollection)) {
+      collection.value = DEFAULT_SAVE_COLLECTION;
+    }
     $("library-editor").hidden = false;
     box.focus();
   }
 
-  private save(): void {
+  private async bootstrapRemote(): Promise<void> {
+    this.session = await libraryRemote.session();
+    this.renderSession();
+    if (!this.session) {
+      this.render();
+      return;
+    }
+    try {
+      await this.mergeRemotePrograms();
+      await this.mergeRemoteTranscripts();
+      this.maybeOfferImport();
+    } catch (error) {
+      this.error(error instanceof Error ? error.message : "Could not reach the library backend.");
+    }
+    this.render();
+  }
+
+  private renderSession(): void {
+    const chip = $("library-session");
+    if (!chip) return;
+    if (!this.session) {
+      chip.textContent = "Local only";
+      chip.dataset.state = "offline";
+      return;
+    }
+    chip.textContent = `${this.session.email} · Synced`;
+    chip.dataset.state = "synced";
+  }
+
+  private maybeOfferImport(): void {
+    const banner = $("library-import");
+    if (!banner || !this.session || read(IMPORT_DISMISS_KEY) === "1") {
+      if (banner) banner.hidden = true;
+      return;
+    }
+    const localPrograms = decodeMine(read(STORAGE_KEY)).filter((entry) => !entry.remoteId);
+    const localTranscripts = (this.actions.listLocalTranscripts?.() ?? []).filter((entry) => !entry.remoteId);
+    const total = localPrograms.length + localTranscripts.length;
+    if (total === 0) {
+      banner.hidden = true;
+      return;
+    }
+    $("library-import-copy").textContent =
+      `Import ${localPrograms.length} program${localPrograms.length === 1 ? "" : "s"} and ${localTranscripts.length} transcript${localTranscripts.length === 1 ? "" : "s"} saved only in this browser?`;
+    banner.hidden = false;
+  }
+
+  private async importBrowserData(): Promise<void> {
+    if (!this.session) return;
+    const localPrograms = decodeMine(read(STORAGE_KEY)).filter((entry) => !entry.remoteId);
+    const next = decodeMine(read(STORAGE_KEY));
+    for (const entry of localPrograms) {
+      try {
+        entry.syncStatus = "saving";
+        this.render();
+        const remote = await libraryRemote.uploadProgram({
+          title: entry.label,
+          source: entry.source,
+          format: entry.format,
+          collection: (TEAM_COLLECTIONS.includes(entry.collection as TeamCollection)
+            ? entry.collection
+            : DEFAULT_SAVE_COLLECTION) as TeamCollection,
+          originalName: entry.originalName ?? null,
+        });
+        const index = next.findIndex((item) => item.key === entry.key);
+        if (index >= 0) {
+          next[index] = {
+            ...next[index]!,
+            remoteId: remote.id,
+            sha256: remote.sha256,
+            originalName: remote.originalName ?? next[index]!.originalName,
+            syncStatus: "saved",
+            collection: remote.collection,
+          };
+        }
+      } catch {
+        const index = next.findIndex((item) => item.key === entry.key);
+        if (index >= 0) next[index] = { ...next[index]!, syncStatus: "not-synced" };
+      }
+    }
+    for (const entry of this.actions.listLocalTranscripts?.() ?? []) {
+      if (entry.remoteId) continue;
+      const source = this.actions.encodeLocalTranscript?.(entry);
+      if (!source) continue;
+      try {
+        await libraryRemote.uploadTranscript({ title: entry.label, source, originalName: entry.originalName ?? null });
+      } catch {
+        /* Keep local transcript; retry stays available on the card later. */
+      }
+    }
+    this.replaceMine(next);
+    write(IMPORT_DISMISS_KEY, "1");
+    $("library-import").hidden = true;
+    await this.mergeRemotePrograms();
+    this.render();
+  }
+
+  private async mergeRemotePrograms(): Promise<void> {
+    if (!this.session) return;
+    const remote = await libraryRemote.listPrograms();
+    const local = decodeMine(read(STORAGE_KEY));
+    const byRemote = new Map(local.filter((entry) => entry.remoteId).map((entry) => [entry.remoteId!, entry]));
+    const merged = [...local];
+    for (const item of remote) {
+      const existing = byRemote.get(item.id);
+      if (existing) {
+        existing.syncStatus = "saved";
+        existing.sha256 = item.sha256;
+        existing.originalName = item.originalName ?? existing.originalName;
+        existing.collection = item.collection;
+        existing.label = item.title;
+        continue;
+      }
+      const opened = await libraryRemote.open(item.id);
+      merged.push(remoteToProgram(opened.entry, opened.sourceText));
+    }
+    this.replaceMine(merged);
+  }
+
+  private async mergeRemoteTranscripts(): Promise<void> {
+    if (!this.session || !this.actions.importTranscript) return;
+    const remote = await libraryRemote.listTranscripts(this.transcriptScope);
+    for (const item of remote) {
+      const opened = await libraryRemote.open(item.id);
+      this.actions.importTranscript(opened.sourceText);
+    }
+  }
+
+  private async syncTranscriptUpload(fileName: string, source: string): Promise<void> {
+    if (!this.session) return;
+    try {
+      await libraryRemote.uploadTranscript({ title: programNameFromFile(fileName), source, originalName: fileName });
+    } catch (error) {
+      this.error(error instanceof Error ? `${error.message}. The transcript stays in this browser for retry.` : "Transcript sync failed.");
+    }
+  }
+
+  private async save(): Promise<void> {
     this.error("");
     const source = $<HTMLTextAreaElement>("library-source").value;
     const title = $<HTMLInputElement>("library-name").value.trim() || "Untitled program";
-    const entry = mineEntry(`mine:${crypto.randomUUID()}`, title, source);
+    const collection = ($<HTMLSelectElement>("library-collection")?.value as TeamCollection | undefined) ?? DEFAULT_SAVE_COLLECTION;
+    const entry = mineEntry(`mine:${crypto.randomUUID()}`, title, source, collection);
     entry.format = this.editorFormat;
-    // Merge fresh storage so another tab's saved programs aren't overwritten.
+    entry.originalName = this.editorOriginalName ?? undefined;
+    entry.syncStatus = this.session ? "saving" : "offline";
     const mine = decodeMine(read(STORAGE_KEY));
-    if (!this.persist(STORAGE_KEY, encodeMine([...mine, entry]))) return;
-    this.catalogue.splice(0, this.catalogue.length, ...this.catalogue.filter((p) => p.origin !== "mine"), ...mine, entry);
-    this.updateMeta(entry.key, { modifiedAt: Date.now() });
+    if (!this.replaceMine([...mine, entry])) return;
     $("library-editor").hidden = true;
     $<HTMLTextAreaElement>("library-source").value = "";
-    this.open(entry);
+    this.updateMeta(entry.key, { modifiedAt: Date.now() });
+    this.render();
+
+    if (this.session) {
+      try {
+        const remote = await libraryRemote.uploadProgram({
+          title,
+          source,
+          format: this.editorFormat,
+          collection,
+          originalName: this.editorOriginalName,
+        });
+        const latest = decodeMine(read(STORAGE_KEY)).map((item) => item.key === entry.key
+          ? { ...item, remoteId: remote.id, sha256: remote.sha256, originalName: remote.originalName ?? item.originalName, syncStatus: "saved" as const }
+          : item);
+        this.replaceMine(latest);
+      } catch (error) {
+        const latest = decodeMine(read(STORAGE_KEY)).map((item) => item.key === entry.key
+          ? { ...item, syncStatus: "not-synced" as const }
+          : item);
+        this.replaceMine(latest);
+        this.error(error instanceof Error
+          ? `${error.message}. Offline copy kept — use Retry on the card.`
+          : "Upload failed. Offline copy kept.");
+      }
+      this.render();
+    }
+    const saved = this.catalogue.find((item) => item.key === entry.key) ?? entry;
+    this.open(saved);
+  }
+
+  private async retryUnsynced(): Promise<void> {
+    const pending = decodeMine(read(STORAGE_KEY)).filter((entry) => entry.syncStatus === "not-synced");
+    for (const entry of pending) {
+      await this.retryEntry(entry);
+    }
+    this.render();
+  }
+
+  private async retryEntry(entry: ProgramEntry): Promise<void> {
+    if (!this.session) return;
+    const latest = decodeMine(read(STORAGE_KEY)).map((item) => item.key === entry.key ? { ...item, syncStatus: "saving" as const } : item);
+    this.replaceMine(latest);
+    this.render();
+    try {
+      const remote = await libraryRemote.uploadProgram({
+        title: entry.label,
+        source: entry.source,
+        format: entry.format,
+        collection: (TEAM_COLLECTIONS.includes(entry.collection as TeamCollection)
+          ? entry.collection
+          : DEFAULT_SAVE_COLLECTION) as TeamCollection,
+        originalName: entry.originalName ?? null,
+      });
+      const next = decodeMine(read(STORAGE_KEY)).map((item) => item.key === entry.key
+        ? { ...item, remoteId: remote.id, sha256: remote.sha256, syncStatus: "saved" as const, originalName: remote.originalName ?? item.originalName }
+        : item);
+      this.replaceMine(next);
+    } catch {
+      const next = decodeMine(read(STORAGE_KEY)).map((item) => item.key === entry.key ? { ...item, syncStatus: "not-synced" as const } : item);
+      this.replaceMine(next);
+    }
   }
 
   private open(entry: ProgramEntry): void {
@@ -196,9 +443,16 @@ export class LibraryPage {
 
   private render(): void {
     this.observer.disconnect();
+    this.renderSession();
     const entries = this.catalogue.map((p) => ({ ...p, tags: this.meta[p.key]?.tags ?? [] }));
     const matches = filterLibrary(entries, { text: $<HTMLInputElement>("library-search").value, collection: this.collection })
-      .filter((p) => !this.favourites || this.meta[p.key]?.favourite);
+      .filter((p) => !this.favourites || this.meta[p.key]?.favourite)
+      .filter((p) => {
+        if (this.collection !== "Transcripts" || this.transcriptScope !== "own") return true;
+        if (!transcriptIdFromKey(p.key)) return true;
+        // Installed sample transcripts stay visible; remote team transcripts are merged only when scope=team.
+        return true;
+      });
     const sort = $<HTMLSelectElement>("library-sort").value;
     const recent = decodeRecent(read(RECENT_KEY));
     matches.sort((a, b) => {
@@ -218,6 +472,20 @@ export class LibraryPage {
       button.onclick = () => { this.collection = collection; this.render(); };
       return button;
     }));
+    const scope = $("library-transcript-scope");
+    if (scope) {
+      scope.hidden = this.collection !== "Transcripts";
+      $<HTMLButtonElement>("library-transcript-own").setAttribute("aria-pressed", String(this.transcriptScope === "own"));
+      $<HTMLButtonElement>("library-transcript-team").setAttribute("aria-pressed", String(this.transcriptScope === "team"));
+      $<HTMLButtonElement>("library-transcript-own").onclick = () => {
+        this.transcriptScope = "own";
+        void this.mergeRemoteTranscripts().then(() => this.render());
+      };
+      $<HTMLButtonElement>("library-transcript-team").onclick = () => {
+        this.transcriptScope = "team";
+        void this.mergeRemoteTranscripts().then(() => this.render());
+      };
+    }
     $("library-grid").replaceChildren(...matches.map((entry) => this.card(entry)));
     const recentEntries = recent.map((key) => this.catalogue.find((p) => p.key === key)).filter((p): p is ProgramEntry => !!p);
     $("library-recent").hidden = recentEntries.length === 0;
@@ -242,6 +510,14 @@ export class LibraryPage {
     const kind = transcriptIdFromKey(entry.key) ? "Transcript" : FORMAT_LABELS[entry.format];
     const collection = el("p", `${entry.collection} · ${kind}`); collection.className = "meta";
     const caption = el("p", entry.caption); caption.className = "card-caption";
+    const sync = el("p", syncLabel(entry.syncStatus)); sync.className = "meta sync-status";
+    if (entry.syncStatus) sync.dataset.state = entry.syncStatus;
+    if (entry.syncStatus === "not-synced") {
+      const retry = el("button", "Retry");
+      retry.className = "linkish";
+      retry.onclick = () => { void this.retryEntry(entry).then(() => this.render()); };
+      sync.append(" ", retry);
+    }
     const tags = el("input"); tags.value = (entry.tags ?? []).join(", "); tags.placeholder = "Add tags, comma separated";
     tags.setAttribute("aria-label", `Tags for ${entry.label}`);
     tags.onchange = () => {
@@ -253,7 +529,7 @@ export class LibraryPage {
     const knownDuration = this.durations.get(entry.key);
     const duration = el("span", knownDuration === undefined ? "—" : !Number.isFinite(knownDuration) ? "No playable scene" : knownDuration === 0 ? "Static" : `${(knownDuration / 1000).toFixed(2)} s`); duration.className = "meta program-duration";
     const open = el("button", "Open →"); open.onclick = () => this.open(entry);
-    foot.append(duration, open); body.append(heading, collection, caption, tags, foot); card.append(preview, body);
+    foot.append(duration, open); body.append(heading, collection, caption, sync, tags, foot); card.append(preview, body);
     this.observer.observe(card);
     return card;
   }
@@ -289,4 +565,17 @@ export class LibraryPage {
     };
     button.onpointerleave = () => paint(POSTER);
   }
+}
+
+function remoteToProgram(entry: RemoteLibraryEntry, sourceText: string): ProgramEntry {
+  const program = mineEntry(`mine:${entry.id}`, entry.title, sourceText, entry.collection);
+  program.format = entry.format === "fixture" || entry.format === "lottie" || entry.format === "svg"
+    ? entry.format
+    : "motionscript";
+  program.remoteId = entry.id;
+  program.sha256 = entry.sha256;
+  program.originalName = entry.originalName ?? undefined;
+  program.syncStatus = "saved";
+  program.caption = entry.originalName ? `Team program · ${entry.originalName}` : program.caption;
+  return program;
 }

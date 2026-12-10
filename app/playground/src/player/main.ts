@@ -398,10 +398,11 @@ const generate = new GenerateController({
       key,
       label,
       caption: "Studio Generate",
-      collection: "My programs",
+      collection: "Development tests",
       origin: "mine",
       format: "motionscript",
       source,
+      syncStatus: "offline",
     };
     const mine = [...decodeMine(read(STORAGE_KEY)).filter((item) => item.key !== key), entry];
     write(STORAGE_KEY, encodeMine(mine));
@@ -823,6 +824,12 @@ const library = new LibraryPage(catalogue, {
     const docs = upsertTranscript(decodeTranscriptStore(read(TRANSCRIPTS_KEY)), parsed.transcript);
     if (!persistTranscripts(docs)) return { status: "invalid", message: "Browser storage is unavailable or full. The transcript was not saved." };
     return { status: "imported" };
+  },
+  listLocalTranscripts: () => decodeTranscriptStore(read(TRANSCRIPTS_KEY)).map(entryForTranscript),
+  encodeLocalTranscript: (entry) => {
+    const id = transcriptIdFromKey(entry.key);
+    const doc = decodeTranscriptStore(read(TRANSCRIPTS_KEY)).find((item) => item.id === id);
+    return doc ? JSON.stringify(doc) : null;
   },
 });
 function persistTranscripts(docs: readonly GvrTranscript[]): boolean {

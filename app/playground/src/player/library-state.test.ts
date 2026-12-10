@@ -13,7 +13,7 @@ describe("Library persistence boundaries", () => {
   });
   it("searches every tag token with the same accent-insensitive rules as titles", () => {
     const entry = { ...mineEntry("mine:a", "Example", ""), tags: ["éducation", "physics"] };
-    expect(filterLibrary([entry], { text:"education PHYS", collection:"My programs" })).toEqual([entry]);
+    expect(filterLibrary([entry], { text:"education PHYS", collection:"Development tests" })).toEqual([entry]);
   });
   it("tolerates corrupt metadata, validates fields and treats keys as data", () => {
     expect(Object.keys(decodeMeta("broken"))).toEqual([]);
