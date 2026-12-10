@@ -4,6 +4,6 @@ description: Capture and route a GVR operator suggestion for review. Use for rou
 ---
 
 Load the canonical [Notion skill](https://app.notion.com/p/4230c600341a810d84b5de0192b99604) with an authorised Notion reader.
-Use the current instructions on that exact page for idea capture.
+Expected Git blob: `107196f3b7b3386b025667259a664ea45f994c9a`.
 
 Follow the skill bootstrap in [AGENTS.md](../../../AGENTS.md) before claiming or changing work.
