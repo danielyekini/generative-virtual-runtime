@@ -1,0 +1,21 @@
+{
+  "name": "@gvr/studio-api",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./http": "./src/http.ts",
+    "./store": "./src/store.ts",
+    "./types": "./src/types.ts",
+    "./local": "./src/local-server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev:local": "node --import tsx src/local-server.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251203.0",
+    "typescript": "^5.7.2"
+  }
+}

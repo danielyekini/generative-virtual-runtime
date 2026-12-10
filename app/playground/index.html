@@ -303,21 +303,49 @@
     <main id="library" hidden aria-labelledby="library-title">
       <div class="library-heading">
         <div><h1 id="library-title" tabindex="-1">Library</h1><p class="meta">Browse programs. Move across a thumbnail to scrub; Open loads it in the Player.</p></div>
-        <span class="spacer"></span><button id="library-player">← Player</button>
+        <span class="spacer"></span>
+        <span id="library-session" class="library-session" data-state="offline">Local only</span>
+        <button id="library-player">← Player</button>
         <button id="library-new">New</button><button id="library-paste">Paste</button><button id="library-upload">Upload…</button>
       </div>
+      <section id="library-import" class="library-import" hidden aria-label="Import browser library">
+        <p id="library-import-copy">Import programs and transcripts saved only in this browser?</p>
+        <div class="library-toolbar">
+          <button id="library-import-yes" class="primary">Import</button>
+          <button id="library-import-no">Not now</button>
+        </div>
+      </section>
       <section id="library-editor" hidden aria-label="Library editor">
-        <div class="library-toolbar"><label>Title <input id="library-name" value="Untitled program" /></label><span id="library-format" class="meta">MotionScript</span><span class="spacer"></span><button id="library-cancel">Close editor</button><button id="library-save" class="primary">Save &amp; open in Player</button></div>
+        <div class="library-toolbar">
+          <label>Title <input id="library-name" value="Untitled program" /></label>
+          <label>Collection
+            <select id="library-collection" aria-label="Save collection">
+              <option value="Stories">Stories</option>
+              <option value="Simulations">Simulations</option>
+              <option value="Development tests" selected>Development tests</option>
+            </select>
+          </label>
+          <span id="library-format" class="meta">MotionScript</span>
+          <span class="spacer"></span>
+          <button id="library-cancel">Close editor</button>
+          <button id="library-save" class="primary">Save &amp; open in Player</button>
+        </div>
         <textarea id="library-source" spellcheck="false" aria-label="Library program source" placeholder="Write or paste a MotionScript program here."></textarea>
-        <p class="meta">Saved to My programs in this browser. Run and diagnostics are in the Player.</p>
+        <p class="meta">Saved to the shared team library when signed in, with an offline copy in this browser. Run and diagnostics are in the Player.</p>
       </section>
       <section id="library-recent" hidden aria-label="Recent programs"><h2>Recent</h2><div id="library-recent-list"></div></section>
       <div class="library-toolbar">
         <input id="library-search" type="search" aria-label="Search programs" placeholder="Search title, caption or tags" />
         <label>Sort <select id="library-sort"><option value="name">Name</option><option value="recent">Recently opened</option><option value="modified">Added / modified</option><option value="duration">Duration (shortest first)</option></select></label>
         <button id="library-favourites" aria-pressed="false">☆ Favourites</button><span id="library-count" class="meta" role="status"></span>
+        <button id="library-retry-sync" class="linkish" type="button">Retry unsynced</button>
       </div>
       <div id="library-collections" class="chips" role="group" aria-label="Collections"></div>
+      <div id="library-transcript-scope" class="library-toolbar" hidden>
+        <span class="meta">Transcripts</span>
+        <button id="library-transcript-own" class="chip" aria-pressed="true" type="button">Mine</button>
+        <button id="library-transcript-team" class="chip" aria-pressed="false" type="button">Team</button>
+      </div>
       <p id="library-empty" class="meta" hidden>No matching programs. Try another search or collection, or create a program.</p>
       <div id="library-grid" role="list" aria-label="Programs"></div>
     </main>

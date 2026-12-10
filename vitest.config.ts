@@ -7,6 +7,7 @@ export default defineConfig({
       "tools/browser/**/*.test.ts",
       "tools/benchmark/**/*.test.ts",
       "app/playground/src/**/*.test.ts",
+      "app/studio-api/src/**/*.test.ts",
       "tools/native-reference/**/*.test.ts",
       "tools/native-generation/**/*.test.ts",
     ],

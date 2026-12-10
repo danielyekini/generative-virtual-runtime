@@ -10,21 +10,24 @@ import { DEFAULT_SETTINGS, decodeRecent, decodeSettings, pushRecent } from "./se
 const programs = installedPrograms();
 
 describe("installed programs", () => {
-  it("uses the spec collections with unique keys and only known formats", () => {
+  it("uses the shared-team collections with unique keys and only known formats", () => {
     const keys = new Set(programs.map((entry) => entry.key));
     expect(keys.size).toBe(programs.length);
-    expect(collectionsOf(programs).map((item) => item.name)).toEqual([...COLLECTIONS]);
+    expect(collectionsOf(programs).map((item) => item.name).sort()).toEqual(
+      ["Development tests", "Simulations", "Stories"].sort(),
+    );
     for (const entry of programs) {
       expect(["motionscript", "fixture", "lottie", "svg"]).toContain(entry.format);
       expect(entry.source.length).toBeGreaterThan(0);
-      if (entry.collection === "Imports") expect(entry.format).not.toBe("motionscript");
+      expect(COLLECTIONS).toContain(entry.collection);
+      if (entry.key.startsWith("import:")) expect(entry.format).not.toBe("motionscript");
       else expect(entry.format).toBe("motionscript");
     }
   });
 
-  it("files capability probes under Test frames, not Stories (P031)", () => {
+  it("files capability probes under Development tests, not Stories (P031 / #250)", () => {
     const stories = programs.filter((entry) => entry.collection === "Stories");
-    const frames = programs.filter((entry) => entry.collection === "Test frames");
+    const frames = programs.filter((entry) => entry.collection === "Development tests" && entry.key.startsWith("frame:"));
     for (const id of PROBE_IDS) {
       expect(frames.map((entry) => entry.key), id).toContain(`frame:${id}`);
       expect(programs.some((entry) => entry.key === `story:${id}`), id).toBe(false);
@@ -54,8 +57,9 @@ describe("installed programs", () => {
     expect(hits.map((entry) => entry.key)).toContain("story:into-the-moons-shadow");
   });
 
-  it("lists Interactive demos with input.bindings after compile", () => {
-    const interactive = programs.filter((entry) => entry.collection === "Interactive");
+  it("lists interactive demos under Simulations with input.bindings after compile", () => {
+    const interactive = programs.filter((entry) => entry.key.startsWith("interactive:"));
+    expect(interactive.every((entry) => entry.collection === "Simulations")).toBe(true);
     expect(interactive.map((entry) => entry.key)).toEqual([
       "interactive:click-toggle",
       "interactive:drag-zoom",
