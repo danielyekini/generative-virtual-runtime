@@ -13,6 +13,7 @@ Notion. Link the exact record from the GitHub ticket and run handover.
 Invoke a repository skill without supplying an issue ID.
 A rough GVR idea in ordinary language is enough to invoke `$gvr-idea-proposal`.
 Use `$gvr-simulate` with a prompt or an MP4 to start a standalone simulation.
+Use `$gvr-ask` for a read-only project question and `$gvr-explain-action` with a Human Action locator for a read-only explanation.
 
 | Invocation | Canonical instructions |
 | --- | --- |
@@ -24,6 +25,8 @@ Use `$gvr-simulate` with a prompt or an MP4 to start a standalone simulation.
 | `$gvr-simulate` | [.agents/skills/gvr-simulate/SKILL.md](.agents/skills/gvr-simulate/SKILL.md) |
 | `$gvr-direction-change` | [.agents/skills/gvr-direction-change/SKILL.md](.agents/skills/gvr-direction-change/SKILL.md) |
 | `$gvr-corrector-contrarian` | [.agents/skills/gvr-corrector-contrarian/SKILL.md](.agents/skills/gvr-corrector-contrarian/SKILL.md) |
+| `$gvr-ask` | [.agents/skills/gvr-ask/SKILL.md](.agents/skills/gvr-ask/SKILL.md) |
+| `$gvr-explain-action` | [.agents/skills/gvr-explain-action/SKILL.md](.agents/skills/gvr-explain-action/SKILL.md) |
 
 Each local skill file is a launcher. If the runtime does not discover skills
 automatically, open the launcher from the table. Fetch its linked Notion page
