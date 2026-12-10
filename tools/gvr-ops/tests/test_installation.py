@@ -98,16 +98,14 @@ class InstallationAcceptance(unittest.TestCase):
             text = path.read_text()
             self.assertRegex(text, r'^---\nname: ' + re.escape(path.parent.name) + r'\n')
             self.assertRegex(text, r'https://app\.notion\.com/p/[0-9a-f]{32}\)')
-            if path.parent.name in {'gvr-idea-proposal', 'gvr-simulate', 'gvr-corrector-contrarian'}:
-                page_id = {
-                    'gvr-idea-proposal': '4230c600341a810d84b5de0192b99604',
-                    'gvr-simulate': '42c0c600341a81a69d97e4ab017fcd7d',
-                    'gvr-corrector-contrarian': '42d0c600341a81829606f284536f3c85',
-                }[path.parent.name]
-                self.assertIn(f'https://app.notion.com/p/{page_id}', text)
-                self.assertNotIn('Expected Git blob:', text)
-            else:
-                self.assertRegex(text, r'Expected Git blob: `[0-9a-f]{40}`')
+            page_ids = {
+                'gvr-idea-proposal': '4230c600341a810d84b5de0192b99604',
+                'gvr-simulate': '42c0c600341a81a69d97e4ab017fcd7d',
+                'gvr-corrector-contrarian': '42d0c600341a81829606f284536f3c85',
+            }
+            if path.parent.name in page_ids:
+                self.assertIn(f'https://app.notion.com/p/{page_ids[path.parent.name]}', text)
+            self.assertRegex(text, r'Expected Git blob: `[0-9a-f]{40}`')
             self.assertIn('../../../AGENTS.md', text)
         bootstrap = (ROOT / 'AGENTS.md').read_text()
         self.assertIn('git hash-object --stdin', bootstrap)
