@@ -27,6 +27,7 @@
     "verify": "npm test && npm run typecheck && npm run build --workspace @gvr/playground && npm run validate-ir -- --manifest fixtures/ir/manifest.json && python3 -m unittest discover -s tools/gvr-ops/tests -v && python3 tools/gvr-ops/current_capabilities.py --check && npm run reference:check"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@types/node": "^22.10.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
